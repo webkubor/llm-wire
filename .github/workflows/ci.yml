@@ -9,20 +9,37 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node: [18, 20, 22, 24]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node }}
+          node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm spec:check
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
-      - name: CLI smoke test
-        run: node dist/cli.js convert --from chat --to messages fixtures/request/chat-basic.json > /dev/null 2>&1 || (echo "smoke failed" && exit 1)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+  runtime:
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18, 20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node scripts/verify-dist.mjs
+      - run: node dist/cli.js convert --from chat --to messages fixtures/request/chat-basic.json > /dev/null
