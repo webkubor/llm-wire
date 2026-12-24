@@ -1,0 +1,142 @@
+{
+  "description": "Extended thinking with a token budget and signed/redacted thinking blocks in history.",
+  "kind": "request",
+  "source": {
+    "protocol": "messages",
+    "body": {
+      "model": "claude-opus-5-6",
+      "max_tokens": 16000,
+      "thinking": {
+        "type": "enabled",
+        "budget_tokens": 10000
+      },
+      "messages": [
+        {
+          "role": "user",
+          "content": "What is 17 * 23?"
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "17*23 = 391",
+              "signature": "sig_abc"
+            },
+            {
+              "type": "redacted_thinking",
+              "data": "opaque=="
+            },
+            {
+              "type": "text",
+              "text": "391"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": "And 391 / 17?"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "chat": {
+      "body": {
+        "model": "claude-opus-5-6",
+        "messages": [
+          {
+            "role": "user",
+            "content": "What is 17 * 23?"
+          },
+          {
+            "role": "assistant",
+            "content": "391"
+          },
+          {
+            "role": "user",
+            "content": "And 391 / 17?"
+          }
+        ],
+        "max_completion_tokens": 16000,
+        "reasoning_effort": "high"
+      },
+      "losses": [
+        {
+          "param": "content.reasoning",
+          "path": "messages[1].content[0]",
+          "action": "dropped"
+        },
+        {
+          "param": "content.reasoning",
+          "path": "messages[1].content[1]",
+          "action": "dropped"
+        },
+        {
+          "param": "reasoning",
+          "path": "thinking.budget_tokens",
+          "action": "approximated"
+        }
+      ]
+    },
+    "responses": {
+      "body": {
+        "model": "claude-opus-5-6",
+        "input": [
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "What is 17 * 23?"
+              }
+            ]
+          },
+          {
+            "type": "message",
+            "role": "assistant",
+            "content": "391"
+          },
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "And 391 / 17?"
+              }
+            ]
+          }
+        ],
+        "max_output_tokens": 16000,
+        "reasoning": {
+          "effort": "high"
+        },
+        "store": false
+      },
+      "losses": [
+        {
+          "param": "content.reasoning",
+          "path": "messages[1].content[0]",
+          "action": "dropped"
+        },
+        {
+          "param": "content.reasoning",
+          "path": "messages[1].content[1]",
+          "action": "dropped"
+        },
+        {
+          "param": "reasoning",
+          "path": "thinking.budget_tokens",
+          "action": "approximated"
+        },
+        {
+          "param": "store",
+          "path": "store",
+          "action": "defaulted"
+        }
+      ]
+    }
+  }
+}

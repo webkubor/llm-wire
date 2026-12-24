@@ -1,0 +1,279 @@
+{
+  "description": "Function tools, a forced tool, disabled parallel calls, image input, and a two-call tool round trip in history.",
+  "kind": "request",
+  "source": {
+    "protocol": "chat",
+    "body": {
+      "model": "gpt-5.2",
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "What is the weather in these two places?"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+                "detail": "low"
+              }
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://example.com/map.jpg"
+              }
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "type": "function",
+              "function": {
+                "name": "get_weather",
+                "arguments": "{\"city\":\"Paris\"}"
+              }
+            },
+            {
+              "id": "call_2",
+              "type": "function",
+              "function": {
+                "name": "get_weather",
+                "arguments": "{\"city\":\"Tokyo\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_1",
+          "content": "18°C, cloudy"
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_2",
+          "content": "9°C, rain"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_weather",
+            "description": "Current weather",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "city": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "city"
+              ]
+            }
+          }
+        }
+      ],
+      "tool_choice": {
+        "type": "function",
+        "function": {
+          "name": "get_weather"
+        }
+      },
+      "parallel_tool_calls": false,
+      "max_completion_tokens": 512
+    }
+  },
+  "expect": {
+    "responses": {
+      "body": {
+        "model": "gpt-5.2",
+        "input": [
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "What is the weather in these two places?"
+              },
+              {
+                "type": "input_image",
+                "image_url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+                "detail": "low"
+              },
+              {
+                "type": "input_image",
+                "image_url": "https://example.com/map.jpg"
+              }
+            ]
+          },
+          {
+            "type": "function_call",
+            "call_id": "call_1",
+            "name": "get_weather",
+            "arguments": "{\"city\":\"Paris\"}"
+          },
+          {
+            "type": "function_call",
+            "call_id": "call_2",
+            "name": "get_weather",
+            "arguments": "{\"city\":\"Tokyo\"}"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "call_1",
+            "output": "18°C, cloudy"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "call_2",
+            "output": "9°C, rain"
+          }
+        ],
+        "max_output_tokens": 512,
+        "tools": [
+          {
+            "type": "function",
+            "name": "get_weather",
+            "description": "Current weather",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "city": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "city"
+              ]
+            },
+            "strict": false
+          }
+        ],
+        "tool_choice": {
+          "type": "function",
+          "name": "get_weather"
+        },
+        "parallel_tool_calls": false,
+        "store": false
+      },
+      "losses": [
+        {
+          "param": "tools.strict",
+          "path": "tools[].strict",
+          "action": "defaulted"
+        },
+        {
+          "param": "store",
+          "path": "store",
+          "action": "defaulted"
+        }
+      ]
+    },
+    "messages": {
+      "body": {
+        "model": "gpt-5.2",
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "What is the weather in these two places?"
+              },
+              {
+                "type": "image",
+                "source": {
+                  "type": "base64",
+                  "media_type": "image/png",
+                  "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+                }
+              },
+              {
+                "type": "image",
+                "source": {
+                  "type": "url",
+                  "url": "https://example.com/map.jpg"
+                }
+              }
+            ]
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "call_1",
+                "name": "get_weather",
+                "input": {
+                  "city": "Paris"
+                }
+              },
+              {
+                "type": "tool_use",
+                "id": "call_2",
+                "name": "get_weather",
+                "input": {
+                  "city": "Tokyo"
+                }
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "tool_result",
+                "tool_use_id": "call_1",
+                "content": "18°C, cloudy"
+              },
+              {
+                "type": "tool_result",
+                "tool_use_id": "call_2",
+                "content": "9°C, rain"
+              }
+            ]
+          }
+        ],
+        "max_tokens": 512,
+        "tools": [
+          {
+            "name": "get_weather",
+            "description": "Current weather",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "city": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "city"
+              ]
+            }
+          }
+        ],
+        "tool_choice": {
+          "type": "tool",
+          "name": "get_weather",
+          "disable_parallel_tool_use": true
+        }
+      },
+      "losses": [
+        {
+          "param": "content.image.detail",
+          "path": "messages[0].content[1]",
+          "action": "dropped"
+        }
+      ]
+    }
+  }
+}

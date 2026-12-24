@@ -1,0 +1,123 @@
+{
+  "description": "Responses function call output with a hosted web search call alongside.",
+  "kind": "response",
+  "source": {
+    "protocol": "responses",
+    "body": {
+      "id": "resp_2",
+      "object": "response",
+      "created_at": 1766563200,
+      "status": "completed",
+      "incomplete_details": null,
+      "model": "gpt-5.2",
+      "output": [
+        {
+          "type": "web_search_call",
+          "id": "ws_1",
+          "status": "completed"
+        },
+        {
+          "type": "function_call",
+          "id": "fc_item",
+          "call_id": "call_7",
+          "name": "lookup",
+          "arguments": "{\"q\":\"x\"}",
+          "status": "completed"
+        }
+      ],
+      "usage": {
+        "input_tokens": 100,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 20,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 120
+      }
+    }
+  },
+  "expect": {
+    "chat": {
+      "body": {
+        "id": "resp_2",
+        "object": "chat.completion",
+        "created": 1766563200,
+        "model": "gpt-5.2",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": null,
+              "tool_calls": [
+                {
+                  "id": "call_7",
+                  "type": "function",
+                  "function": {
+                    "name": "lookup",
+                    "arguments": "{\"q\":\"x\"}"
+                  }
+                }
+              ]
+            },
+            "logprobs": null,
+            "finish_reason": "tool_calls"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 100,
+          "completion_tokens": 20,
+          "total_tokens": 120,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      },
+      "losses": [
+        {
+          "param": "tools.hosted",
+          "path": "output[0]",
+          "action": "dropped"
+        }
+      ]
+    },
+    "messages": {
+      "body": {
+        "id": "resp_2",
+        "type": "message",
+        "role": "assistant",
+        "model": "gpt-5.2",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "call_7",
+            "name": "lookup",
+            "input": {
+              "q": "x"
+            }
+          }
+        ],
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "usage": {
+          "input_tokens": 100,
+          "output_tokens": 20,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0
+        }
+      },
+      "losses": [
+        {
+          "param": "tools.hosted",
+          "path": "output[0]",
+          "action": "dropped"
+        }
+      ]
+    }
+  }
+}

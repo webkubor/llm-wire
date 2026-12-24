@@ -1,0 +1,135 @@
+{
+  "description": "Plain chat request with Chat-only sampling knobs, a string stop, and identity fields.",
+  "kind": "request",
+  "source": {
+    "protocol": "chat",
+    "body": {
+      "model": "gpt-5.2",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are terse."
+        },
+        {
+          "role": "user",
+          "content": "Name three primes."
+        }
+      ],
+      "max_completion_tokens": 256,
+      "temperature": 1.5,
+      "top_p": 0.9,
+      "stop": "\n\n",
+      "seed": 42,
+      "frequency_penalty": 0.5,
+      "user": "u_123",
+      "metadata": {
+        "trace": "abc"
+      },
+      "stream": false
+    }
+  },
+  "expect": {
+    "responses": {
+      "body": {
+        "model": "gpt-5.2",
+        "input": [
+          {
+            "type": "message",
+            "role": "system",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "You are terse."
+              }
+            ]
+          },
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Name three primes."
+              }
+            ]
+          }
+        ],
+        "max_output_tokens": 256,
+        "temperature": 1.5,
+        "top_p": 0.9,
+        "stream": false,
+        "user": "u_123",
+        "metadata": {
+          "trace": "abc"
+        },
+        "store": false
+      },
+      "losses": [
+        {
+          "param": "seed",
+          "path": "seed",
+          "action": "dropped"
+        },
+        {
+          "param": "frequency_penalty",
+          "path": "frequency_penalty",
+          "action": "dropped"
+        },
+        {
+          "param": "stop",
+          "path": "stop",
+          "action": "dropped"
+        },
+        {
+          "param": "store",
+          "path": "store",
+          "action": "defaulted"
+        }
+      ]
+    },
+    "messages": {
+      "body": {
+        "model": "gpt-5.2",
+        "system": "You are terse.",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Name three primes."
+          }
+        ],
+        "max_tokens": 256,
+        "temperature": 1,
+        "top_p": 0.9,
+        "stop_sequences": [
+          "\n\n"
+        ],
+        "stream": false,
+        "metadata": {
+          "user_id": "u_123"
+        }
+      },
+      "losses": [
+        {
+          "param": "seed",
+          "path": "seed",
+          "action": "dropped"
+        },
+        {
+          "param": "frequency_penalty",
+          "path": "frequency_penalty",
+          "action": "dropped"
+        },
+        {
+          "param": "temperature",
+          "path": "temperature",
+          "action": "approximated"
+        },
+        {
+          "param": "metadata",
+          "path": "metadata",
+          "action": "dropped"
+        }
+      ]
+    }
+  }
+}

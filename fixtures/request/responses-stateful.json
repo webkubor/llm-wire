@@ -1,0 +1,313 @@
+{
+  "description": "Responses request leaning on server state, hosted tools, default-strict function tools and text.format.",
+  "kind": "request",
+  "source": {
+    "protocol": "responses",
+    "body": {
+      "model": "gpt-5.2",
+      "instructions": "Be precise.",
+      "previous_response_id": "resp_prev",
+      "input": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "input_text",
+              "text": "Find the latest release and summarise it as JSON."
+            },
+            {
+              "type": "input_image",
+              "file_id": "file_123"
+            }
+          ]
+        },
+        {
+          "type": "function_call",
+          "call_id": "fc_1",
+          "name": "lookup",
+          "arguments": "{\"q\":\"release\"}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "fc_1",
+          "output": "v2.0 shipped"
+        }
+      ],
+      "tools": [
+        {
+          "type": "web_search"
+        },
+        {
+          "type": "function",
+          "name": "lookup",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "q": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "q"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "reasoning": {
+        "effort": "medium",
+        "summary": "auto"
+      },
+      "text": {
+        "format": {
+          "type": "json_schema",
+          "name": "summary",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "strict": true
+        }
+      },
+      "include": [
+        "reasoning.encrypted_content"
+      ],
+      "store": true,
+      "max_output_tokens": 4000,
+      "truncation": "auto"
+    }
+  },
+  "expect": {
+    "chat": {
+      "body": {
+        "model": "gpt-5.2",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be precise."
+          },
+          {
+            "role": "user",
+            "content": "Find the latest release and summarise it as JSON."
+          },
+          {
+            "role": "assistant",
+            "content": null,
+            "tool_calls": [
+              {
+                "id": "fc_1",
+                "type": "function",
+                "function": {
+                  "name": "lookup",
+                  "arguments": "{\"q\":\"release\"}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "fc_1",
+            "content": "v2.0 shipped"
+          }
+        ],
+        "max_completion_tokens": 4000,
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "q": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "q"
+                ],
+                "additionalProperties": false
+              },
+              "strict": true
+            }
+          }
+        ],
+        "response_format": {
+          "type": "json_schema",
+          "json_schema": {
+            "name": "summary",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "additionalProperties": false
+            },
+            "strict": true
+          }
+        },
+        "reasoning_effort": "medium",
+        "store": true
+      },
+      "losses": [
+        {
+          "param": "previous_response_id",
+          "path": "previous_response_id",
+          "action": "dropped"
+        },
+        {
+          "param": "truncation",
+          "path": "truncation",
+          "action": "dropped"
+        },
+        {
+          "param": "content.image",
+          "path": "input[0].content[1]",
+          "action": "dropped"
+        },
+        {
+          "param": "include",
+          "path": "include",
+          "action": "dropped"
+        },
+        {
+          "param": "tools.hosted",
+          "path": "tools[0]",
+          "action": "dropped"
+        },
+        {
+          "param": "reasoning.summary",
+          "path": "reasoning.summary",
+          "action": "dropped"
+        }
+      ]
+    },
+    "messages": {
+      "body": {
+        "model": "gpt-5.2",
+        "system": "Be precise.",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Find the latest release and summarise it as JSON."
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "fc_1",
+                "name": "lookup",
+                "input": {
+                  "q": "release"
+                }
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "tool_result",
+                "tool_use_id": "fc_1",
+                "content": "v2.0 shipped"
+              }
+            ]
+          }
+        ],
+        "max_tokens": 4000,
+        "tools": [
+          {
+            "name": "lookup",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "q"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "thinking": {
+          "type": "enabled",
+          "budget_tokens": 2000
+        }
+      },
+      "losses": [
+        {
+          "param": "previous_response_id",
+          "path": "previous_response_id",
+          "action": "dropped"
+        },
+        {
+          "param": "truncation",
+          "path": "truncation",
+          "action": "dropped"
+        },
+        {
+          "param": "content.image",
+          "path": "input[0].content[1]",
+          "action": "dropped"
+        },
+        {
+          "param": "include",
+          "path": "include",
+          "action": "dropped"
+        },
+        {
+          "param": "tools.hosted",
+          "path": "tools[0]",
+          "action": "dropped"
+        },
+        {
+          "param": "reasoning",
+          "path": "reasoning_effort",
+          "action": "approximated"
+        },
+        {
+          "param": "reasoning",
+          "path": "thinking.budget_tokens",
+          "action": "approximated"
+        },
+        {
+          "param": "reasoning.summary",
+          "path": "reasoning.summary",
+          "action": "dropped"
+        },
+        {
+          "param": "tools.strict",
+          "path": "tools[].strict",
+          "action": "dropped"
+        },
+        {
+          "param": "response_format",
+          "path": "response_format",
+          "action": "dropped"
+        },
+        {
+          "param": "store",
+          "path": "store",
+          "action": "dropped"
+        }
+      ]
+    }
+  }
+}

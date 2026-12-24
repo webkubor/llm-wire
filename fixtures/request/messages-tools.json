@@ -1,0 +1,324 @@
+{
+  "description": "Anthropic tool round trip with an error result carrying an image, cache breakpoints, top_k and tool_choice any.",
+  "kind": "request",
+  "source": {
+    "protocol": "messages",
+    "body": {
+      "model": "claude-sonnet-5-6",
+      "max_tokens": 1024,
+      "system": [
+        {
+          "type": "text",
+          "text": "You operate a browser.",
+          "cache_control": {
+            "type": "ephemeral"
+          }
+        }
+      ],
+      "messages": [
+        {
+          "role": "user",
+          "content": "Open the pricing page and screenshot it."
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "Opening it now."
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_1",
+              "name": "screenshot",
+              "input": {
+                "url": "https://example.com/pricing"
+              }
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "tool_result",
+              "tool_use_id": "toolu_1",
+              "is_error": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Page partially loaded"
+                },
+                {
+                  "type": "image",
+                  "source": {
+                    "type": "base64",
+                    "media_type": "image/png",
+                    "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+                  }
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Try again."
+            }
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "name": "screenshot",
+          "description": "Capture a page",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "url"
+            ]
+          }
+        },
+        {
+          "type": "web_search_20250305",
+          "name": "web_search",
+          "max_uses": 3
+        }
+      ],
+      "tool_choice": {
+        "type": "any",
+        "disable_parallel_tool_use": true
+      },
+      "top_k": 40,
+      "stop_sequences": [
+        "END"
+      ],
+      "temperature": 0.2,
+      "metadata": {
+        "user_id": "u_123"
+      }
+    }
+  },
+  "expect": {
+    "chat": {
+      "body": {
+        "model": "claude-sonnet-5-6",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You operate a browser."
+          },
+          {
+            "role": "user",
+            "content": "Open the pricing page and screenshot it."
+          },
+          {
+            "role": "assistant",
+            "content": "Opening it now.",
+            "tool_calls": [
+              {
+                "id": "toolu_1",
+                "type": "function",
+                "function": {
+                  "name": "screenshot",
+                  "arguments": "{\"url\":\"https://example.com/pricing\"}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "toolu_1",
+            "content": "Page partially loaded"
+          },
+          {
+            "role": "user",
+            "content": "Try again."
+          }
+        ],
+        "max_completion_tokens": 1024,
+        "temperature": 0.2,
+        "stop": [
+          "END"
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "screenshot",
+              "description": "Capture a page",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "url"
+                ]
+              }
+            }
+          }
+        ],
+        "tool_choice": "required",
+        "parallel_tool_calls": false,
+        "user": "u_123"
+      },
+      "losses": [
+        {
+          "param": "cache_control",
+          "path": "system[0].cache_control",
+          "action": "dropped"
+        },
+        {
+          "param": "tools.hosted",
+          "path": "tools[1]",
+          "action": "dropped"
+        },
+        {
+          "param": "tool_result.image",
+          "path": "messages[2].content[0]",
+          "action": "dropped"
+        },
+        {
+          "param": "tool_result.is_error",
+          "path": "messages[2].content[0].is_error",
+          "action": "dropped"
+        },
+        {
+          "param": "top_k",
+          "path": "top_k",
+          "action": "dropped"
+        }
+      ]
+    },
+    "responses": {
+      "body": {
+        "model": "claude-sonnet-5-6",
+        "input": [
+          {
+            "type": "message",
+            "role": "system",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "You operate a browser."
+              }
+            ]
+          },
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Open the pricing page and screenshot it."
+              }
+            ]
+          },
+          {
+            "type": "message",
+            "role": "assistant",
+            "content": "Opening it now."
+          },
+          {
+            "type": "function_call",
+            "call_id": "toolu_1",
+            "name": "screenshot",
+            "arguments": "{\"url\":\"https://example.com/pricing\"}"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "toolu_1",
+            "output": [
+              {
+                "type": "input_text",
+                "text": "Page partially loaded"
+              },
+              {
+                "type": "input_image",
+                "image_url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+              }
+            ]
+          },
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Try again."
+              }
+            ]
+          }
+        ],
+        "max_output_tokens": 1024,
+        "temperature": 0.2,
+        "tools": [
+          {
+            "type": "function",
+            "name": "screenshot",
+            "description": "Capture a page",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "url"
+              ]
+            },
+            "strict": false
+          }
+        ],
+        "tool_choice": "required",
+        "parallel_tool_calls": false,
+        "user": "u_123",
+        "store": false
+      },
+      "losses": [
+        {
+          "param": "cache_control",
+          "path": "system[0].cache_control",
+          "action": "dropped"
+        },
+        {
+          "param": "tools.hosted",
+          "path": "tools[1]",
+          "action": "dropped"
+        },
+        {
+          "param": "tool_result.is_error",
+          "path": "messages[2].content[0].is_error",
+          "action": "dropped"
+        },
+        {
+          "param": "top_k",
+          "path": "top_k",
+          "action": "dropped"
+        },
+        {
+          "param": "stop",
+          "path": "stop",
+          "action": "dropped"
+        },
+        {
+          "param": "tools.strict",
+          "path": "tools[].strict",
+          "action": "defaulted"
+        },
+        {
+          "param": "store",
+          "path": "store",
+          "action": "defaulted"
+        }
+      ]
+    }
+  }
+}

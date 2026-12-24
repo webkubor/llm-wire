@@ -1,0 +1,104 @@
+{
+  "description": "Chat completion with cached prompt tokens and reasoning tokens.",
+  "kind": "response",
+  "source": {
+    "protocol": "chat",
+    "body": {
+      "id": "chatcmpl-1",
+      "object": "chat.completion",
+      "created": 1766563200,
+      "model": "gpt-5.2",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "2, 3, 5.",
+            "refusal": null
+          },
+          "logprobs": null,
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 1200,
+        "completion_tokens": 80,
+        "total_tokens": 1280,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 64
+        }
+      }
+    }
+  },
+  "expect": {
+    "responses": {
+      "body": {
+        "id": "chatcmpl-1",
+        "object": "response",
+        "created_at": 1766563200,
+        "status": "completed",
+        "incomplete_details": null,
+        "model": "gpt-5.2",
+        "output": [
+          {
+            "type": "message",
+            "id": "msg_chatcmpl-1_0",
+            "status": "completed",
+            "role": "assistant",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "2, 3, 5.",
+                "annotations": []
+              }
+            ]
+          }
+        ],
+        "usage": {
+          "input_tokens": 1200,
+          "input_tokens_details": {
+            "cached_tokens": 1024
+          },
+          "output_tokens": 80,
+          "output_tokens_details": {
+            "reasoning_tokens": 64
+          },
+          "total_tokens": 1280
+        }
+      },
+      "losses": []
+    },
+    "messages": {
+      "body": {
+        "id": "chatcmpl-1",
+        "type": "message",
+        "role": "assistant",
+        "model": "gpt-5.2",
+        "content": [
+          {
+            "type": "text",
+            "text": "2, 3, 5."
+          }
+        ],
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "usage": {
+          "input_tokens": 176,
+          "output_tokens": 80,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 1024
+        }
+      },
+      "losses": [
+        {
+          "param": "usage.reasoning",
+          "path": "usage",
+          "action": "dropped"
+        }
+      ]
+    }
+  }
+}

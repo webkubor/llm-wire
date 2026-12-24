@@ -1,0 +1,143 @@
+{
+  "description": "Responses output cut off by max_output_tokens, with a reasoning summary and an annotated message.",
+  "kind": "response",
+  "source": {
+    "protocol": "responses",
+    "body": {
+      "id": "resp_1",
+      "object": "response",
+      "created_at": 1766563200,
+      "status": "incomplete",
+      "incomplete_details": {
+        "reason": "max_output_tokens"
+      },
+      "model": "gpt-5.2",
+      "output": [
+        {
+          "type": "reasoning",
+          "id": "rs_1",
+          "summary": [
+            {
+              "type": "summary_text",
+              "text": "Compared two sources."
+            }
+          ]
+        },
+        {
+          "type": "message",
+          "id": "msg_1",
+          "status": "incomplete",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "According to the docs",
+              "annotations": [
+                {
+                  "type": "url_citation",
+                  "url": "https://example.com",
+                  "start_index": 0,
+                  "end_index": 5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "usage": {
+        "input_tokens": 500,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 4000,
+        "output_tokens_details": {
+          "reasoning_tokens": 3500
+        },
+        "total_tokens": 4500
+      }
+    }
+  },
+  "expect": {
+    "chat": {
+      "body": {
+        "id": "resp_1",
+        "object": "chat.completion",
+        "created": 1766563200,
+        "model": "gpt-5.2",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "According to the docs"
+            },
+            "logprobs": null,
+            "finish_reason": "length"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 500,
+          "completion_tokens": 4000,
+          "total_tokens": 4500,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 3500
+          }
+        }
+      },
+      "losses": [
+        {
+          "param": "annotations",
+          "path": "output[1].content[0].annotations",
+          "action": "dropped"
+        },
+        {
+          "param": "content.reasoning",
+          "path": "output[0]",
+          "action": "dropped"
+        }
+      ]
+    },
+    "messages": {
+      "body": {
+        "id": "resp_1",
+        "type": "message",
+        "role": "assistant",
+        "model": "gpt-5.2",
+        "content": [
+          {
+            "type": "text",
+            "text": "According to the docs"
+          }
+        ],
+        "stop_reason": "max_tokens",
+        "stop_sequence": null,
+        "usage": {
+          "input_tokens": 500,
+          "output_tokens": 4000,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0
+        }
+      },
+      "losses": [
+        {
+          "param": "annotations",
+          "path": "output[1].content[0].annotations",
+          "action": "dropped"
+        },
+        {
+          "param": "content.reasoning",
+          "path": "output[0]",
+          "action": "dropped"
+        },
+        {
+          "param": "usage.reasoning",
+          "path": "usage",
+          "action": "dropped"
+        }
+      ]
+    }
+  }
+}

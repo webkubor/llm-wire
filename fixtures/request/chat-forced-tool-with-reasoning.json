@@ -1,0 +1,131 @@
+{
+  "description": "A forced tool together with reasoning: Anthropic cannot do both.",
+  "kind": "request",
+  "source": {
+    "protocol": "chat",
+    "body": {
+      "model": "gpt-5.2",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Look up order 42."
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_order",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                }
+              }
+            },
+            "strict": true
+          }
+        }
+      ],
+      "tool_choice": "required",
+      "reasoning_effort": "medium",
+      "max_completion_tokens": 16000,
+      "stream": true
+    }
+  },
+  "expect": {
+    "responses": {
+      "body": {
+        "model": "gpt-5.2",
+        "input": [
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Look up order 42."
+              }
+            ]
+          }
+        ],
+        "max_output_tokens": 16000,
+        "stream": true,
+        "tools": [
+          {
+            "type": "function",
+            "name": "get_order",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                }
+              }
+            },
+            "strict": true
+          }
+        ],
+        "tool_choice": "required",
+        "reasoning": {
+          "effort": "medium"
+        },
+        "store": false
+      },
+      "losses": [
+        {
+          "param": "store",
+          "path": "store",
+          "action": "defaulted"
+        }
+      ]
+    },
+    "messages": {
+      "body": {
+        "model": "gpt-5.2",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Look up order 42."
+          }
+        ],
+        "max_tokens": 16000,
+        "stream": true,
+        "tools": [
+          {
+            "name": "get_order",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "tool_choice": {
+          "type": "any"
+        }
+      },
+      "losses": [
+        {
+          "param": "reasoning",
+          "path": "reasoning_effort",
+          "action": "approximated"
+        },
+        {
+          "param": "reasoning",
+          "path": "thinking",
+          "action": "dropped"
+        },
+        {
+          "param": "tools.strict",
+          "path": "tools[].strict",
+          "action": "dropped"
+        }
+      ]
+    }
+  }
+}

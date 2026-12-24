@@ -1,0 +1,1877 @@
+{
+  "version": 1,
+  "protocols": {
+    "chat": "OpenAI Chat Completions",
+    "responses": "OpenAI Responses",
+    "messages": "Anthropic Messages"
+  },
+  "params": [
+    {
+      "id": "model",
+      "group": "core",
+      "title": "model",
+      "hard": false,
+      "fields": {
+        "chat": "model",
+        "responses": "model",
+        "messages": "model"
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "carried"
+        },
+        "chat->messages": {
+          "action": "carried"
+        },
+        "responses->chat": {
+          "action": "carried"
+        },
+        "responses->messages": {
+          "action": "carried"
+        },
+        "messages->chat": {
+          "action": "carried"
+        },
+        "messages->responses": {
+          "action": "carried"
+        }
+      }
+    },
+    {
+      "id": "system",
+      "group": "core",
+      "title": "System / developer instructions",
+      "hard": false,
+      "fields": {
+        "chat": "messages[role=system|developer]",
+        "responses": "instructions, input[role=system|developer]",
+        "messages": "system"
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "carried"
+        },
+        "chat->messages": {
+          "action": "mapped",
+          "note": "All system/developer messages are joined into the single top-level system prompt; mid-conversation ones are reported as approximated."
+        },
+        "responses->chat": {
+          "action": "carried"
+        },
+        "responses->messages": {
+          "action": "mapped",
+          "note": "All system/developer messages are joined into the single top-level system prompt; mid-conversation ones are reported as approximated."
+        },
+        "messages->chat": {
+          "action": "carried"
+        },
+        "messages->responses": {
+          "action": "carried"
+        }
+      }
+    },
+    {
+      "id": "max_tokens",
+      "group": "core",
+      "title": "Output token limit",
+      "hard": false,
+      "fields": {
+        "chat": "max_completion_tokens | max_tokens",
+        "responses": "max_output_tokens",
+        "messages": "max_tokens"
+      },
+      "fixtures": [
+        "request/chat-basic"
+      ],
+      "matrix": {
+        "chat->responses": {
+          "action": "carried"
+        },
+        "chat->messages": {
+          "action": "carried",
+          "note": "Required by Messages. When the source sets none, 4096 (configurable) is filled in and reported as defaulted."
+        },
+        "responses->chat": {
+          "action": "carried"
+        },
+        "responses->messages": {
+          "action": "carried",
+          "note": "Required by Messages. When the source sets none, 4096 (configurable) is filled in and reported as defaulted."
+        },
+        "messages->chat": {
+          "action": "carried"
+        },
+        "messages->responses": {
+          "action": "carried"
+        }
+      }
+    },
+    {
+      "id": "stream",
+      "group": "core",
+      "title": "stream",
+      "hard": false,
+      "fields": {
+        "chat": "stream",
+        "responses": "stream",
+        "messages": "stream"
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "carried"
+        },
+        "chat->messages": {
+          "action": "carried"
+        },
+        "responses->chat": {
+          "action": "carried"
+        },
+        "responses->messages": {
+          "action": "carried"
+        },
+        "messages->chat": {
+          "action": "carried"
+        },
+        "messages->responses": {
+          "action": "carried"
+        }
+      }
+    },
+    {
+      "id": "stream_options",
+      "group": "core",
+      "title": "Usage in streams",
+      "hard": false,
+      "fields": {
+        "chat": "stream_options.include_usage",
+        "responses": null,
+        "messages": null
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "carried",
+          "note": "Responses and Messages always stream usage; nothing needs carrying."
+        },
+        "chat->messages": {
+          "action": "carried",
+          "note": "Responses and Messages always stream usage; nothing needs carrying."
+        },
+        "responses->chat": {
+          "action": "n/a"
+        },
+        "responses->messages": {
+          "action": "n/a"
+        },
+        "messages->chat": {
+          "action": "n/a"
+        },
+        "messages->responses": {
+          "action": "n/a"
+        }
+      }
+    },
+    {
+      "id": "temperature",
+      "group": "sampling",
+      "title": "temperature",
+      "hard": false,
+      "fields": {
+        "chat": "temperature",
+        "responses": "temperature",
+        "messages": "temperature"
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "carried"
+        },
+        "chat->messages": {
+          "action": "approximated",
+          "note": "Messages accepts 0–1, OpenAI 0–2: values above 1 are clamped. Dropped while extended thinking is on."
+        },
+        "responses->chat": {
+          "action": "carried"
+        },
+        "responses->messages": {
+          "action": "approximated",
+          "note": "Messages accepts 0–1, OpenAI 0–2: values above 1 are clamped. Dropped while extended thinking is on."
+        },
+        "messages->chat": {
+          "action": "carried"
+        },
+        "messages->responses": {
+          "action": "carried"
+        }
+      }
+    },
+    {
+      "id": "top_p",
+      "group": "sampling",
+      "title": "top_p",
+      "hard": false,
+      "fields": {
+        "chat": "top_p",
+        "responses": "top_p",
+        "messages": "top_p"
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "carried"
+        },
+        "chat->messages": {
+          "action": "carried",
+          "note": "Dropped while extended thinking is on and top_p < 0.95."
+        },
+        "responses->chat": {
+          "action": "carried"
+        },
+        "responses->messages": {
+          "action": "carried",
+          "note": "Dropped while extended thinking is on and top_p < 0.95."
+        },
+        "messages->chat": {
+          "action": "carried"
+        },
+        "messages->responses": {
+          "action": "carried"
+        }
+      }
+    },
+    {
+      "id": "top_k",
+      "group": "sampling",
+      "title": "top_k",
+      "hard": false,
+      "fields": {
+        "chat": null,
+        "responses": null,
+        "messages": "top_k"
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "n/a"
+        },
+        "chat->messages": {
+          "action": "n/a"
+        },
+        "responses->chat": {
+          "action": "n/a"
+        },
+        "responses->messages": {
+          "action": "n/a"
+        },
+        "messages->chat": {
+          "action": "dropped"
+        },
+        "messages->responses": {
+          "action": "dropped"
+        }
+      }
+    },
+    {
+      "id": "stop",
+      "group": "sampling",
+      "title": "Stop sequences",
+      "hard": false,
+      "fields": {
+        "chat": "stop",
+        "responses": null,
+        "messages": "stop_sequences"
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "dropped"
+        },
+        "chat->messages": {
+          "action": "carried"
+        },
+        "responses->chat": {
+          "action": "n/a"
+        },
+        "responses->messages": {
+          "action": "n/a"
+        },
+        "messages->chat": {
+          "action": "carried"
+        },
+        "messages->responses": {
+          "action": "dropped"
+        }
+      }
+    },
+    {
+      "id": "n",
+      "group": "sampling",
+      "title": "Number of candidates",
+      "hard": true,
+      "fields": {
+        "chat": "n",
+        "responses": null,
+        "messages": null
+      },
+      "note": "Dropped only when n > 1. Response side: extra choices beyond the first are dropped.",
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "dropped"
+        },
+        "chat->messages": {
+          "action": "dropped"
+        },
+        "responses->chat": {
+          "action": "n/a"
+        },
+        "responses->messages": {
+          "action": "n/a"
+        },
+        "messages->chat": {
+          "action": "n/a"
+        },
+        "messages->responses": {
+          "action": "n/a"
+        }
+      }
+    },
+    {
+      "id": "seed",
+      "group": "sampling",
+      "title": "seed",
+      "hard": false,
+      "fields": {
+        "chat": "seed",
+        "responses": null,
+        "messages": null
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "dropped"
+        },
+        "chat->messages": {
+          "action": "dropped"
+        },
+        "responses->chat": {
+          "action": "n/a"
+        },
+        "responses->messages": {
+          "action": "n/a"
+        },
+        "messages->chat": {
+          "action": "n/a"
+        },
+        "messages->responses": {
+          "action": "n/a"
+        }
+      }
+    },
+    {
+      "id": "presence_penalty",
+      "group": "sampling",
+      "title": "presence_penalty",
+      "hard": false,
+      "fields": {
+        "chat": "presence_penalty",
+        "responses": null,
+        "messages": null
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "dropped"
+        },
+        "chat->messages": {
+          "action": "dropped"
+        },
+        "responses->chat": {
+          "action": "n/a"
+        },
+        "responses->messages": {
+          "action": "n/a"
+        },
+        "messages->chat": {
+          "action": "n/a"
+        },
+        "messages->responses": {
+          "action": "n/a"
+        }
+      }
+    },
+    {
+      "id": "frequency_penalty",
+      "group": "sampling",
+      "title": "frequency_penalty",
+      "hard": false,
+      "fields": {
+        "chat": "frequency_penalty",
+        "responses": null,
+        "messages": null
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "dropped"
+        },
+        "chat->messages": {
+          "action": "dropped"
+        },
+        "responses->chat": {
+          "action": "n/a"
+        },
+        "responses->messages": {
+          "action": "n/a"
+        },
+        "messages->chat": {
+          "action": "n/a"
+        },
+        "messages->responses": {
+          "action": "n/a"
+        }
+      }
+    },
+    {
+      "id": "logit_bias",
+      "group": "sampling",
+      "title": "logit_bias",
+      "hard": false,
+      "fields": {
+        "chat": "logit_bias",
+        "responses": null,
+        "messages": null
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "dropped"
+        },
+        "chat->messages": {
+          "action": "dropped"
+        },
+        "responses->chat": {
+          "action": "n/a"
+        },
+        "responses->messages": {
+          "action": "n/a"
+        },
+        "messages->chat": {
+          "action": "n/a"
+        },
+        "messages->responses": {
+          "action": "n/a"
+        }
+      }
+    },
+    {
+      "id": "logprobs",
+      "group": "sampling",
+      "title": "logprobs",
+      "hard": false,
+      "fields": {
+        "chat": "logprobs",
+        "responses": "include: message.output_text.logprobs",
+        "messages": null
+      },
+      "note": "Requests are carried between OpenAI protocols; logprobs in responses are not converted in v0.1.",
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "carried"
+        },
+        "chat->messages": {
+          "action": "dropped"
+        },
+        "responses->chat": {
+          "action": "carried"
+        },
+        "responses->messages": {
+          "action": "dropped"
+        },
+        "messages->chat": {
+          "action": "n/a"
+        },
+        "messages->responses": {
+          "action": "n/a"
+        }
+      }
+    },
+    {
+      "id": "top_logprobs",
+      "group": "sampling",
+      "title": "top_logprobs",
+      "hard": false,
+      "fields": {
+        "chat": "top_logprobs",
+        "responses": "top_logprobs",
+        "messages": null
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "carried"
+        },
+        "chat->messages": {
+          "action": "dropped"
+        },
+        "responses->chat": {
+          "action": "carried"
+        },
+        "responses->messages": {
+          "action": "dropped"
+        },
+        "messages->chat": {
+          "action": "n/a"
+        },
+        "messages->responses": {
+          "action": "n/a"
+        }
+      }
+    },
+    {
+      "id": "tools",
+      "group": "tools",
+      "title": "Function tools",
+      "hard": true,
+      "fields": {
+        "chat": "tools[type=function]",
+        "responses": "tools[type=function]",
+        "messages": "tools[type=custom|absent]"
+      },
+      "fixtures": [
+        "request/chat-tools",
+        "request/messages-tools"
+      ],
+      "matrix": {
+        "chat->responses": {
+          "action": "carried",
+          "note": "Legacy functions/function_call are dropped, not converted."
+        },
+        "chat->messages": {
+          "action": "carried",
+          "note": "Legacy functions/function_call are dropped, not converted."
+        },
+        "responses->chat": {
+          "action": "carried"
+        },
+        "responses->messages": {
+          "action": "carried"
+        },
+        "messages->chat": {
+          "action": "carried"
+        },
+        "messages->responses": {
+          "action": "carried"
+        }
+      }
+    },
+    {
+      "id": "tools.strict",
+      "group": "tools",
+      "title": "Strict tool schemas",
+      "hard": false,
+      "fields": {
+        "chat": "tools[].function.strict",
+        "responses": "tools[].strict (default true)",
+        "messages": "tools[].strict"
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "defaulted",
+          "note": "Responses defaults strict to true; when the source left it unset, strict:false is written to keep the source behaviour."
+        },
+        "chat->messages": {
+          "action": "dropped",
+          "note": "strict:true is reported; v0.1 does not request strict enforcement on Messages."
+        },
+        "responses->chat": {
+          "action": "carried"
+        },
+        "responses->messages": {
+          "action": "dropped",
+          "note": "strict:true is reported; v0.1 does not request strict enforcement on Messages."
+        },
+        "messages->chat": {
+          "action": "carried"
+        },
+        "messages->responses": {
+          "action": "defaulted",
+          "note": "Responses defaults strict to true; when the source left it unset, strict:false is written to keep the source behaviour."
+        }
+      }
+    },
+    {
+      "id": "tools.hosted",
+      "group": "tools",
+      "title": "Provider-hosted tools",
+      "hard": true,
+      "fields": {
+        "chat": null,
+        "responses": "tools[type≠function] (web_search, file_search, code_interpreter, …)",
+        "messages": "tools[type=web_search_*, code_execution_*, …]"
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "n/a"
+        },
+        "chat->messages": {
+          "action": "n/a"
+        },
+        "responses->chat": {
+          "action": "dropped"
+        },
+        "responses->messages": {
+          "action": "dropped",
+          "note": "Hosted tools run on the provider that defines them; they are never translated."
+        },
+        "messages->chat": {
+          "action": "dropped"
+        },
+        "messages->responses": {
+          "action": "dropped",
+          "note": "Hosted tools run on the provider that defines them; they are never translated."
+        }
+      }
+    },
+    {
+      "id": "tool_choice",
+      "group": "tools",
+      "title": "tool_choice",
+      "hard": true,
+      "fields": {
+        "chat": "tool_choice",
+        "responses": "tool_choice",
+        "messages": "tool_choice"
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "carried"
+        },
+        "chat->messages": {
+          "action": "mapped",
+          "note": "required ↔ any. Forcing a tool turns extended thinking off (reported)."
+        },
+        "responses->chat": {
+          "action": "carried"
+        },
+        "responses->messages": {
+          "action": "mapped",
+          "note": "required ↔ any. Forcing a tool turns extended thinking off (reported)."
+        },
+        "messages->chat": {
+          "action": "carried"
+        },
+        "messages->responses": {
+          "action": "carried"
+        }
+      }
+    },
+    {
+      "id": "parallel_tool_calls",
+      "group": "tools",
+      "title": "parallel_tool_calls",
+      "hard": false,
+      "fields": {
+        "chat": "parallel_tool_calls",
+        "responses": "parallel_tool_calls",
+        "messages": "tool_choice.disable_parallel_tool_use"
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "carried"
+        },
+        "chat->messages": {
+          "action": "mapped",
+          "note": "Only `false` is representable (as disable_parallel_tool_use:true)."
+        },
+        "responses->chat": {
+          "action": "carried"
+        },
+        "responses->messages": {
+          "action": "mapped",
+          "note": "Only `false` is representable (as disable_parallel_tool_use:true)."
+        },
+        "messages->chat": {
+          "action": "carried"
+        },
+        "messages->responses": {
+          "action": "carried"
+        }
+      }
+    },
+    {
+      "id": "tool_result.image",
+      "group": "tools",
+      "title": "Images inside tool results",
+      "hard": true,
+      "fields": {
+        "chat": null,
+        "responses": "function_call_output.output[input_image]",
+        "messages": "tool_result.content[image]"
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "n/a"
+        },
+        "chat->messages": {
+          "action": "n/a"
+        },
+        "responses->chat": {
+          "action": "dropped"
+        },
+        "responses->messages": {
+          "action": "carried"
+        },
+        "messages->chat": {
+          "action": "dropped"
+        },
+        "messages->responses": {
+          "action": "carried"
+        }
+      }
+    },
+    {
+      "id": "tool_result.is_error",
+      "group": "tools",
+      "title": "tool_result.is_error",
+      "hard": false,
+      "fields": {
+        "chat": null,
+        "responses": null,
+        "messages": "tool_result.is_error"
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "n/a"
+        },
+        "chat->messages": {
+          "action": "n/a"
+        },
+        "responses->chat": {
+          "action": "n/a"
+        },
+        "responses->messages": {
+          "action": "n/a"
+        },
+        "messages->chat": {
+          "action": "dropped"
+        },
+        "messages->responses": {
+          "action": "dropped"
+        }
+      }
+    },
+    {
+      "id": "response_format",
+      "group": "output",
+      "title": "Structured output",
+      "hard": true,
+      "fields": {
+        "chat": "response_format",
+        "responses": "text.format",
+        "messages": null
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "carried"
+        },
+        "chat->messages": {
+          "action": "dropped",
+          "note": "json_object / json_schema are reported; enforce with a forced tool or instructions."
+        },
+        "responses->chat": {
+          "action": "carried"
+        },
+        "responses->messages": {
+          "action": "dropped",
+          "note": "json_object / json_schema are reported; enforce with a forced tool or instructions."
+        },
+        "messages->chat": {
+          "action": "n/a"
+        },
+        "messages->responses": {
+          "action": "n/a"
+        }
+      }
+    },
+    {
+      "id": "verbosity",
+      "group": "output",
+      "title": "verbosity",
+      "hard": false,
+      "fields": {
+        "chat": "verbosity",
+        "responses": "text.verbosity",
+        "messages": null
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "carried"
+        },
+        "chat->messages": {
+          "action": "dropped"
+        },
+        "responses->chat": {
+          "action": "carried"
+        },
+        "responses->messages": {
+          "action": "dropped"
+        },
+        "messages->chat": {
+          "action": "n/a"
+        },
+        "messages->responses": {
+          "action": "n/a"
+        }
+      }
+    },
+    {
+      "id": "reasoning",
+      "group": "output",
+      "title": "Reasoning / extended thinking",
+      "hard": false,
+      "fields": {
+        "chat": "reasoning_effort",
+        "responses": "reasoning.effort",
+        "messages": "thinking {type, budget_tokens}"
+      },
+      "fixtures": [
+        "request/messages-thinking"
+      ],
+      "matrix": {
+        "chat->responses": {
+          "action": "carried",
+          "note": "budget → effort as for chat; disabled → effort:none."
+        },
+        "chat->messages": {
+          "action": "approximated",
+          "note": "effort → budget (minimal 1024, low 2048, medium 8192, high 24576, xhigh 32768); a budget that does not fit is cut to half of max_tokens (min 1024) so the answer keeps room; none → disabled."
+        },
+        "responses->chat": {
+          "action": "carried",
+          "note": "budget → effort (≤2048 low, ≤8192 medium, else high). `disabled` alone cannot be expressed and is dropped."
+        },
+        "responses->messages": {
+          "action": "approximated",
+          "note": "effort → budget (minimal 1024, low 2048, medium 8192, high 24576, xhigh 32768); a budget that does not fit is cut to half of max_tokens (min 1024) so the answer keeps room; none → disabled."
+        },
+        "messages->chat": {
+          "action": "approximated",
+          "note": "budget → effort (≤2048 low, ≤8192 medium, else high). `disabled` alone cannot be expressed and is dropped."
+        },
+        "messages->responses": {
+          "action": "approximated",
+          "note": "budget → effort as for chat; disabled → effort:none."
+        }
+      }
+    },
+    {
+      "id": "reasoning.summary",
+      "group": "output",
+      "title": "reasoning.summary",
+      "hard": false,
+      "fields": {
+        "chat": null,
+        "responses": "reasoning.summary",
+        "messages": null
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "n/a"
+        },
+        "chat->messages": {
+          "action": "n/a"
+        },
+        "responses->chat": {
+          "action": "dropped"
+        },
+        "responses->messages": {
+          "action": "dropped"
+        },
+        "messages->chat": {
+          "action": "n/a"
+        },
+        "messages->responses": {
+          "action": "n/a"
+        }
+      }
+    },
+    {
+      "id": "content.image",
+      "group": "content",
+      "title": "Image input",
+      "hard": true,
+      "fields": {
+        "chat": "content[image_url]",
+        "responses": "content[input_image]",
+        "messages": "content[image]"
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "carried"
+        },
+        "chat->messages": {
+          "action": "carried"
+        },
+        "responses->chat": {
+          "action": "carried",
+          "note": "Images referenced by file_id are dropped (no portable URL)."
+        },
+        "responses->messages": {
+          "action": "carried",
+          "note": "Images referenced by file_id are dropped (no portable URL)."
+        },
+        "messages->chat": {
+          "action": "carried"
+        },
+        "messages->responses": {
+          "action": "carried"
+        }
+      }
+    },
+    {
+      "id": "content.image.detail",
+      "group": "content",
+      "title": "content.image.detail",
+      "hard": false,
+      "fields": {
+        "chat": "image_url.detail",
+        "responses": "input_image.detail",
+        "messages": null
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "carried"
+        },
+        "chat->messages": {
+          "action": "dropped"
+        },
+        "responses->chat": {
+          "action": "carried"
+        },
+        "responses->messages": {
+          "action": "dropped"
+        },
+        "messages->chat": {
+          "action": "n/a"
+        },
+        "messages->responses": {
+          "action": "n/a"
+        }
+      }
+    },
+    {
+      "id": "content.file",
+      "group": "content",
+      "title": "File / PDF input",
+      "hard": true,
+      "fields": {
+        "chat": "content[file]",
+        "responses": "content[input_file]",
+        "messages": "content[document]"
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "dropped",
+          "note": "Not converted in v0.1."
+        },
+        "chat->messages": {
+          "action": "dropped",
+          "note": "Not converted in v0.1."
+        },
+        "responses->chat": {
+          "action": "dropped",
+          "note": "Not converted in v0.1."
+        },
+        "responses->messages": {
+          "action": "dropped",
+          "note": "Not converted in v0.1."
+        },
+        "messages->chat": {
+          "action": "dropped",
+          "note": "Not converted in v0.1."
+        },
+        "messages->responses": {
+          "action": "dropped",
+          "note": "Not converted in v0.1."
+        }
+      }
+    },
+    {
+      "id": "content.audio",
+      "group": "content",
+      "title": "Audio input",
+      "hard": true,
+      "fields": {
+        "chat": "content[input_audio]",
+        "responses": "content[input_audio]",
+        "messages": null
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "dropped",
+          "note": "Not converted in v0.1."
+        },
+        "chat->messages": {
+          "action": "dropped"
+        },
+        "responses->chat": {
+          "action": "dropped",
+          "note": "Not converted in v0.1."
+        },
+        "responses->messages": {
+          "action": "dropped"
+        },
+        "messages->chat": {
+          "action": "n/a"
+        },
+        "messages->responses": {
+          "action": "n/a"
+        }
+      }
+    },
+    {
+      "id": "content.reasoning",
+      "group": "content",
+      "title": "Reasoning in conversation history",
+      "hard": false,
+      "fields": {
+        "chat": "message.reasoning_content (non-standard)",
+        "responses": "input[type=reasoning]",
+        "messages": "content[thinking|redacted_thinking]"
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "dropped",
+          "note": "Responses response side: exposed as a reasoning summary (approximated)."
+        },
+        "chat->messages": {
+          "action": "dropped",
+          "note": "Only thinking blocks that carry an Anthropic signature can be replayed."
+        },
+        "responses->chat": {
+          "action": "dropped"
+        },
+        "responses->messages": {
+          "action": "dropped",
+          "note": "Only thinking blocks that carry an Anthropic signature can be replayed."
+        },
+        "messages->chat": {
+          "action": "dropped"
+        },
+        "messages->responses": {
+          "action": "dropped",
+          "note": "Responses response side: exposed as a reasoning summary (approximated)."
+        }
+      }
+    },
+    {
+      "id": "content.refusal",
+      "group": "content",
+      "title": "content.refusal",
+      "hard": false,
+      "fields": {
+        "chat": "message.refusal",
+        "responses": "content[refusal]",
+        "messages": null
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "carried"
+        },
+        "chat->messages": {
+          "action": "approximated",
+          "note": "Response side: returned as plain text. History: dropped."
+        },
+        "responses->chat": {
+          "action": "carried"
+        },
+        "responses->messages": {
+          "action": "approximated",
+          "note": "Response side: returned as plain text. History: dropped."
+        },
+        "messages->chat": {
+          "action": "n/a"
+        },
+        "messages->responses": {
+          "action": "n/a"
+        }
+      }
+    },
+    {
+      "id": "message.name",
+      "group": "content",
+      "title": "Participant name",
+      "hard": false,
+      "fields": {
+        "chat": "messages[].name",
+        "responses": null,
+        "messages": null
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "dropped"
+        },
+        "chat->messages": {
+          "action": "dropped"
+        },
+        "responses->chat": {
+          "action": "n/a"
+        },
+        "responses->messages": {
+          "action": "n/a"
+        },
+        "messages->chat": {
+          "action": "n/a"
+        },
+        "messages->responses": {
+          "action": "n/a"
+        }
+      }
+    },
+    {
+      "id": "cache_control",
+      "group": "content",
+      "title": "Explicit cache breakpoints",
+      "hard": false,
+      "fields": {
+        "chat": null,
+        "responses": null,
+        "messages": "*.cache_control"
+      },
+      "note": "OpenAI caches prompt prefixes automatically; nothing to carry.",
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "n/a"
+        },
+        "chat->messages": {
+          "action": "n/a"
+        },
+        "responses->chat": {
+          "action": "n/a"
+        },
+        "responses->messages": {
+          "action": "n/a"
+        },
+        "messages->chat": {
+          "action": "dropped"
+        },
+        "messages->responses": {
+          "action": "dropped"
+        }
+      }
+    },
+    {
+      "id": "prompt_cache_key",
+      "group": "content",
+      "title": "prompt_cache_key",
+      "hard": false,
+      "fields": {
+        "chat": "prompt_cache_key",
+        "responses": "prompt_cache_key",
+        "messages": null
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "carried"
+        },
+        "chat->messages": {
+          "action": "dropped"
+        },
+        "responses->chat": {
+          "action": "carried"
+        },
+        "responses->messages": {
+          "action": "dropped"
+        },
+        "messages->chat": {
+          "action": "n/a"
+        },
+        "messages->responses": {
+          "action": "n/a"
+        }
+      }
+    },
+    {
+      "id": "store",
+      "group": "state",
+      "title": "store",
+      "hard": false,
+      "fields": {
+        "chat": "store",
+        "responses": "store",
+        "messages": null
+      },
+      "fixtures": [
+        "request/chat-basic"
+      ],
+      "matrix": {
+        "chat->responses": {
+          "action": "defaulted",
+          "note": "Responses stores by default. When the source did not say, store:false is written so data is not retained unexpectedly."
+        },
+        "chat->messages": {
+          "action": "dropped",
+          "note": "Only store:true is reported (Messages never stores)."
+        },
+        "responses->chat": {
+          "action": "carried"
+        },
+        "responses->messages": {
+          "action": "dropped",
+          "note": "Only store:true is reported (Messages never stores)."
+        },
+        "messages->chat": {
+          "action": "n/a"
+        },
+        "messages->responses": {
+          "action": "n/a"
+        }
+      }
+    },
+    {
+      "id": "previous_response_id",
+      "group": "state",
+      "title": "previous_response_id",
+      "hard": true,
+      "fields": {
+        "chat": null,
+        "responses": "previous_response_id",
+        "messages": null
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "n/a"
+        },
+        "chat->messages": {
+          "action": "n/a"
+        },
+        "responses->chat": {
+          "action": "dropped"
+        },
+        "responses->messages": {
+          "action": "dropped"
+        },
+        "messages->chat": {
+          "action": "n/a"
+        },
+        "messages->responses": {
+          "action": "n/a"
+        }
+      }
+    },
+    {
+      "id": "conversation",
+      "group": "state",
+      "title": "conversation",
+      "hard": false,
+      "fields": {
+        "chat": null,
+        "responses": "conversation",
+        "messages": null
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "n/a"
+        },
+        "chat->messages": {
+          "action": "n/a"
+        },
+        "responses->chat": {
+          "action": "dropped"
+        },
+        "responses->messages": {
+          "action": "dropped"
+        },
+        "messages->chat": {
+          "action": "n/a"
+        },
+        "messages->responses": {
+          "action": "n/a"
+        }
+      }
+    },
+    {
+      "id": "truncation",
+      "group": "state",
+      "title": "truncation",
+      "hard": false,
+      "fields": {
+        "chat": null,
+        "responses": "truncation",
+        "messages": null
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "n/a"
+        },
+        "chat->messages": {
+          "action": "n/a"
+        },
+        "responses->chat": {
+          "action": "dropped"
+        },
+        "responses->messages": {
+          "action": "dropped"
+        },
+        "messages->chat": {
+          "action": "n/a"
+        },
+        "messages->responses": {
+          "action": "n/a"
+        }
+      }
+    },
+    {
+      "id": "background",
+      "group": "state",
+      "title": "background",
+      "hard": false,
+      "fields": {
+        "chat": null,
+        "responses": "background",
+        "messages": null
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "n/a"
+        },
+        "chat->messages": {
+          "action": "n/a"
+        },
+        "responses->chat": {
+          "action": "dropped"
+        },
+        "responses->messages": {
+          "action": "dropped"
+        },
+        "messages->chat": {
+          "action": "n/a"
+        },
+        "messages->responses": {
+          "action": "n/a"
+        }
+      }
+    },
+    {
+      "id": "include",
+      "group": "state",
+      "title": "include",
+      "hard": false,
+      "fields": {
+        "chat": null,
+        "responses": "include",
+        "messages": null
+      },
+      "note": "Only message.output_text.logprobs is mapped (to logprobs).",
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "n/a"
+        },
+        "chat->messages": {
+          "action": "n/a"
+        },
+        "responses->chat": {
+          "action": "dropped"
+        },
+        "responses->messages": {
+          "action": "dropped"
+        },
+        "messages->chat": {
+          "action": "n/a"
+        },
+        "messages->responses": {
+          "action": "n/a"
+        }
+      }
+    },
+    {
+      "id": "user",
+      "group": "identity",
+      "title": "user",
+      "hard": false,
+      "fields": {
+        "chat": "user",
+        "responses": "user",
+        "messages": "metadata.user_id"
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "carried"
+        },
+        "chat->messages": {
+          "action": "mapped"
+        },
+        "responses->chat": {
+          "action": "carried"
+        },
+        "responses->messages": {
+          "action": "mapped"
+        },
+        "messages->chat": {
+          "action": "carried"
+        },
+        "messages->responses": {
+          "action": "carried"
+        }
+      }
+    },
+    {
+      "id": "safety_identifier",
+      "group": "identity",
+      "title": "safety_identifier",
+      "hard": false,
+      "fields": {
+        "chat": "safety_identifier",
+        "responses": "safety_identifier",
+        "messages": null
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "carried"
+        },
+        "chat->messages": {
+          "action": "dropped"
+        },
+        "responses->chat": {
+          "action": "carried"
+        },
+        "responses->messages": {
+          "action": "dropped"
+        },
+        "messages->chat": {
+          "action": "n/a"
+        },
+        "messages->responses": {
+          "action": "n/a"
+        }
+      }
+    },
+    {
+      "id": "metadata",
+      "group": "identity",
+      "title": "metadata",
+      "hard": false,
+      "fields": {
+        "chat": "metadata",
+        "responses": "metadata",
+        "messages": "metadata (user_id only)"
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "carried"
+        },
+        "chat->messages": {
+          "action": "dropped"
+        },
+        "responses->chat": {
+          "action": "carried"
+        },
+        "responses->messages": {
+          "action": "dropped"
+        },
+        "messages->chat": {
+          "action": "carried"
+        },
+        "messages->responses": {
+          "action": "carried"
+        }
+      }
+    },
+    {
+      "id": "service_tier",
+      "group": "identity",
+      "title": "service_tier",
+      "hard": false,
+      "fields": {
+        "chat": "service_tier",
+        "responses": "service_tier",
+        "messages": "service_tier"
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "carried"
+        },
+        "chat->messages": {
+          "action": "mapped",
+          "note": "auto ↔ auto, default ↔ standard_only; flex/priority are dropped."
+        },
+        "responses->chat": {
+          "action": "carried"
+        },
+        "responses->messages": {
+          "action": "mapped",
+          "note": "auto ↔ auto, default ↔ standard_only; flex/priority are dropped."
+        },
+        "messages->chat": {
+          "action": "carried"
+        },
+        "messages->responses": {
+          "action": "carried"
+        }
+      }
+    },
+    {
+      "id": "modalities",
+      "group": "output",
+      "title": "modalities",
+      "hard": false,
+      "fields": {
+        "chat": "modalities",
+        "responses": null,
+        "messages": null
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "dropped"
+        },
+        "chat->messages": {
+          "action": "dropped"
+        },
+        "responses->chat": {
+          "action": "n/a"
+        },
+        "responses->messages": {
+          "action": "n/a"
+        },
+        "messages->chat": {
+          "action": "n/a"
+        },
+        "messages->responses": {
+          "action": "n/a"
+        }
+      }
+    },
+    {
+      "id": "audio",
+      "group": "output",
+      "title": "Audio output settings",
+      "hard": false,
+      "fields": {
+        "chat": "audio",
+        "responses": null,
+        "messages": null
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "dropped"
+        },
+        "chat->messages": {
+          "action": "dropped"
+        },
+        "responses->chat": {
+          "action": "n/a"
+        },
+        "responses->messages": {
+          "action": "n/a"
+        },
+        "messages->chat": {
+          "action": "n/a"
+        },
+        "messages->responses": {
+          "action": "n/a"
+        }
+      }
+    },
+    {
+      "id": "prediction",
+      "group": "output",
+      "title": "prediction",
+      "hard": false,
+      "fields": {
+        "chat": "prediction",
+        "responses": null,
+        "messages": null
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "dropped"
+        },
+        "chat->messages": {
+          "action": "dropped"
+        },
+        "responses->chat": {
+          "action": "n/a"
+        },
+        "responses->messages": {
+          "action": "n/a"
+        },
+        "messages->chat": {
+          "action": "n/a"
+        },
+        "messages->responses": {
+          "action": "n/a"
+        }
+      }
+    },
+    {
+      "id": "web_search_options",
+      "group": "tools",
+      "title": "web_search_options",
+      "hard": false,
+      "fields": {
+        "chat": "web_search_options",
+        "responses": null,
+        "messages": null
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "dropped"
+        },
+        "chat->messages": {
+          "action": "dropped"
+        },
+        "responses->chat": {
+          "action": "n/a"
+        },
+        "responses->messages": {
+          "action": "n/a"
+        },
+        "messages->chat": {
+          "action": "n/a"
+        },
+        "messages->responses": {
+          "action": "n/a"
+        }
+      }
+    },
+    {
+      "id": "finish_reason",
+      "group": "response",
+      "title": "Stop reason",
+      "hard": false,
+      "fields": {
+        "chat": "choices[].finish_reason",
+        "responses": "status + incomplete_details.reason",
+        "messages": "stop_reason"
+      },
+      "note": "refusal / pause_turn (Messages) and failed (Responses) have no exact counterpart and are reported as approximated.",
+      "fixtures": [
+        "response/messages-tool-use",
+        "response/responses-incomplete"
+      ],
+      "matrix": {
+        "chat->responses": {
+          "action": "mapped"
+        },
+        "chat->messages": {
+          "action": "mapped"
+        },
+        "responses->chat": {
+          "action": "mapped"
+        },
+        "responses->messages": {
+          "action": "mapped"
+        },
+        "messages->chat": {
+          "action": "mapped"
+        },
+        "messages->responses": {
+          "action": "mapped"
+        }
+      }
+    },
+    {
+      "id": "stop_sequence",
+      "group": "response",
+      "title": "Which stop sequence matched",
+      "hard": false,
+      "fields": {
+        "chat": null,
+        "responses": null,
+        "messages": "stop_sequence"
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "n/a"
+        },
+        "chat->messages": {
+          "action": "n/a"
+        },
+        "responses->chat": {
+          "action": "n/a"
+        },
+        "responses->messages": {
+          "action": "n/a"
+        },
+        "messages->chat": {
+          "action": "dropped"
+        },
+        "messages->responses": {
+          "action": "dropped"
+        }
+      }
+    },
+    {
+      "id": "annotations",
+      "group": "response",
+      "title": "Citations / annotations",
+      "hard": false,
+      "fields": {
+        "chat": null,
+        "responses": "output_text.annotations",
+        "messages": "text.citations"
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "n/a"
+        },
+        "chat->messages": {
+          "action": "n/a"
+        },
+        "responses->chat": {
+          "action": "dropped"
+        },
+        "responses->messages": {
+          "action": "dropped",
+          "note": "Not converted in v0.1."
+        },
+        "messages->chat": {
+          "action": "dropped"
+        },
+        "messages->responses": {
+          "action": "dropped",
+          "note": "Not converted in v0.1."
+        }
+      }
+    },
+    {
+      "id": "usage",
+      "group": "response",
+      "title": "Token usage",
+      "hard": false,
+      "fields": {
+        "chat": "usage",
+        "responses": "usage",
+        "messages": "usage"
+      },
+      "note": "Normalised so `input` always includes cached tokens. Anthropic input_tokens excludes cache reads and writes; it is re-derived on the way back.",
+      "fixtures": [
+        "response/messages-cache-usage"
+      ],
+      "matrix": {
+        "chat->responses": {
+          "action": "mapped"
+        },
+        "chat->messages": {
+          "action": "mapped"
+        },
+        "responses->chat": {
+          "action": "mapped"
+        },
+        "responses->messages": {
+          "action": "mapped"
+        },
+        "messages->chat": {
+          "action": "mapped"
+        },
+        "messages->responses": {
+          "action": "mapped"
+        }
+      }
+    },
+    {
+      "id": "usage.cache_write",
+      "group": "response",
+      "title": "Cache-write tokens",
+      "hard": false,
+      "fields": {
+        "chat": null,
+        "responses": null,
+        "messages": "usage.cache_creation_input_tokens"
+      },
+      "note": "Dropped as a separate field; the tokens stay counted in the input total.",
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "n/a"
+        },
+        "chat->messages": {
+          "action": "n/a"
+        },
+        "responses->chat": {
+          "action": "n/a"
+        },
+        "responses->messages": {
+          "action": "n/a"
+        },
+        "messages->chat": {
+          "action": "dropped"
+        },
+        "messages->responses": {
+          "action": "dropped"
+        }
+      }
+    },
+    {
+      "id": "usage.reasoning",
+      "group": "response",
+      "title": "Reasoning tokens",
+      "hard": false,
+      "fields": {
+        "chat": "usage.completion_tokens_details.reasoning_tokens",
+        "responses": "usage.output_tokens_details.reasoning_tokens",
+        "messages": null
+      },
+      "note": "Dropped as a separate field; the tokens stay counted in output.",
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "carried"
+        },
+        "chat->messages": {
+          "action": "dropped"
+        },
+        "responses->chat": {
+          "action": "carried"
+        },
+        "responses->messages": {
+          "action": "dropped"
+        },
+        "messages->chat": {
+          "action": "n/a"
+        },
+        "messages->responses": {
+          "action": "n/a"
+        }
+      }
+    }
+  ]
+}

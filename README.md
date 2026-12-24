@@ -1,0 +1,109 @@
+<h1 align="center">llm-wire</h1>
+
+<p align="center"><strong>English</strong> / <a href="README.zh-CN.md">简体中文</a></p>
+
+<p align="center">Lossless-or-loud protocol conversion between <b>OpenAI Chat Completions</b>, <b>OpenAI Responses</b> and <b>Anthropic Messages</b>.<br>A language-agnostic parameter matrix, a conformance fixture suite, and a zero-dependency TypeScript reference implementation that tells you every parameter it could not carry.</p>
+
+---
+
+Every LLM gateway, proxy and router converts between these three APIs. Almost all of them do it the same way: map the fields they know, and let everything else fall on the floor. `n: 2` becomes one answer. A JSON schema becomes free text. `seed`, `logit_bias`, an image inside a tool result, a hosted web-search tool — gone, with a `200 OK`.
+
+llm-wire takes the opposite position: **a value is either carried with the same meaning, or reported.**
+
+```console
+$ llm-wire convert --from chat --to messages request.json
+{ "model": "gpt-5.2", "system": "Reply in JSON.", "max_tokens": 32000,
+  "thinking": { "type": "enabled", "budget_tokens": 24576 }, ... }
+≈ reasoning         reasoning_effort  effort "high" mapped to a 24576-token thinking budget
+✗ n                 n                 Messages returns one candidate; 2 were requested
+✗ logprobs          logprobs          Messages does not return logprobs
+✗ response_format   response_format   json_schema output is not enforced on Messages in this version
+✗ verbosity         verbosity         Messages has no verbosity setting
+
+$ llm-wire convert --from chat --to messages --strict-hard request.json; echo $?
+✗ n                 n                 Messages returns one candidate; 2 were requested
+✗ response_format   response_format   json_schema output is not enforced on Messages in this version
+2
+```
+
+## Three layers, use any of them
+
+| layer | what it is | who it is for |
+|---|---|---|
+| [`spec/params.yaml`](spec/params.yaml) → [**compatibility matrix**](docs/matrix.md) | 56 parameters × 6 directions: carried, mapped, approximated, dropped or defaulted, with the reason | anyone writing a gateway in any language; anyone choosing which API to target |
+| [`fixtures/`](fixtures) | conformance cases: *this body in → this body + these losses out*, as plain JSON | gateway authors in Go, Python, Rust… — run them against your own converter |
+| `llm-wire` (npm) | zero-dependency TypeScript reference implementation + CLI | Node gateways, proxies, agents, and debugging from the terminal |
+
+## What it gets right that converters usually don't
+
+- **Unknown fields are reported**, not ignored — a new provider parameter shows up as `unknown:<field>` the day it ships.
+- **Usage is normalised.** Anthropic's `input_tokens` excludes cache reads and writes; OpenAI's includes them. Forwarding one as the other mis-bills cache-heavy traffic by 10× or more. llm-wire normalises and re-derives ([docs/usage.md](docs/usage.md)).
+- **Target constraints are resolved, not forwarded.** Anthropic rejects thinking + forced `tool_choice`, `temperature` changes while thinking, budgets ≥ `max_tokens`. llm-wire produces a valid request and reports what it gave up instead of producing a guaranteed 400.
+- **Privacy defaults don't flip.** Responses stores conversations unless told otherwise; Chat and Messages don't. Converting into Responses writes `store: false` explicitly and reports it.
+- **Strict mode** — throw on any loss, or only on [hard parameters](docs/hard-params.md) whose loss silently changes the result (`n`, structured output, tools, attachments, conversation state).
+
+## Library
+
+```bash
+npm i llm-wire
+```
+
+```ts
+import { convertRequest, convertResponse, HARD_PARAMS, lossHeader, LossError } from 'llm-wire'
+
+// client speaks Chat, upstream speaks Messages
+const req = convertRequest(body, { from: 'chat', to: 'messages', strict: HARD_PARAMS })
+// req.body   → send upstream
+// req.losses → log it, or expose it:
+res.setHeader('X-LLM-Wire-Dropped', lossHeader(req.losses)) // "logprobs, seed, verbosity"
+
+const upstream = await callAnthropic(req.body)
+const out = convertResponse(upstream, { from: 'messages', to: 'chat' })
+```
+
+`strict: true` throws `LossError` on any drop or approximation; `strict: [...ids]` throws only for those parameters; defaults never throw. Lower-level `parseRequest` / `emitRequest` / `parseResponse` / `emitResponse` expose the IR if you want to inspect or rewrite it in between.
+
+## CLI
+
+```text
+llm-wire convert --from <chat|responses|messages> --to <…> [--response] [--strict | --strict-hard] [--json] [file]
+```
+
+Reads stdin when no file is given. The body goes to stdout, the loss report to stderr. Exit code `2` means strict mode refused the conversion.
+
+## Using the fixtures from another language
+
+Each fixture is self-contained:
+
+```jsonc
+{
+  "description": "…",
+  "kind": "request",                       // or "response"
+  "source": { "protocol": "chat", "body": { … } },
+  "expect": {
+    "messages":  { "body": { … }, "losses": [{ "param": "n", "path": "n", "action": "dropped" }] },
+    "responses": { "body": { … }, "losses": [ … ] }
+  }
+}
+```
+
+Compare bodies structurally; compare losses by `(param, path, action)`. `param` ids are the ids in [`spec/params.json`](spec/params.json). Fixtures are reviewed against the providers' public API references — they are claims about correct behaviour, not snapshots ([docs/design.md](docs/design.md)).
+
+## Scope
+
+In: request bodies and non-streaming responses for Chat Completions, Responses and Messages; function tools and tool round trips; images; structured output; reasoning/thinking; usage; stop reasons.
+
+Out, by design: HTTP, keys, routing, retries, billing — those depend on server state and belong to your gateway.
+
+## Roadmap
+
+- **v0.2** — streaming: per-direction state machines for SSE events (tool-call argument assembly, stop reasons, usage at end of stream, thinking deltas), plus streaming fixtures.
+- **v0.3** — Gemini `generateContent`; file/PDF and audio inputs.
+- **v0.4** — `llm-wire proxy`: a local endpoint so Claude Code can talk to OpenAI-compatible models and Codex to Anthropic models, reporting losses per request.
+- **v0.5** — `llm-wire check <gateway-url>`: run the fixtures as black-box probes against any gateway and report what it drops.
+
+Disagree with a row in the matrix? Open an issue with a link to the provider's documentation — the spec follows the docs.
+
+## License
+
+MIT

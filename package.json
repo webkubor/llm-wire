@@ -1,0 +1,76 @@
+{
+  "name": "llm-wire",
+  "version": "0.1.0",
+  "description": "Lossless-or-loud protocol conversion between OpenAI Chat Completions, OpenAI Responses and Anthropic Messages — a language-agnostic parameter matrix, a conformance fixture suite, and a zero-dependency TypeScript reference implementation that reports every parameter it cannot carry.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@11.1.2",
+  "author": "webkubor",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/webkubor/llm-wire.git"
+  },
+  "homepage": "https://github.com/webkubor/llm-wire#readme",
+  "keywords": [
+    "llm",
+    "gateway",
+    "proxy",
+    "openai",
+    "anthropic",
+    "chat-completions",
+    "responses-api",
+    "messages-api",
+    "protocol",
+    "conversion",
+    "conformance",
+    "fixtures"
+  ],
+  "bin": {
+    "llm-wire": "./dist/cli.js"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./spec/params.json": "./spec/params.json",
+    "./package.json": "./package.json"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "dist",
+    "spec",
+    "fixtures",
+    "docs",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "rm -rf dist && tsup",
+    "spec": "node scripts/build-spec.mjs",
+    "spec:check": "node scripts/build-spec.mjs --check",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "pnpm spec:check && pnpm typecheck && pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.10",
+    "yaml": "^2.9.1"
+  }
+}

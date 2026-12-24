@@ -1,0 +1,112 @@
+{
+  "description": "Two candidates: only the first survives the trip.",
+  "kind": "response",
+  "source": {
+    "protocol": "chat",
+    "body": {
+      "id": "chatcmpl-2",
+      "object": "chat.completion",
+      "created": 1766563200,
+      "model": "gpt-5.2",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "A"
+          },
+          "finish_reason": "length"
+        },
+        {
+          "index": 1,
+          "message": {
+            "role": "assistant",
+            "content": "B"
+          },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 10,
+        "completion_tokens": 2,
+        "total_tokens": 12
+      }
+    }
+  },
+  "expect": {
+    "responses": {
+      "body": {
+        "id": "chatcmpl-2",
+        "object": "response",
+        "created_at": 1766563200,
+        "status": "incomplete",
+        "incomplete_details": {
+          "reason": "max_output_tokens"
+        },
+        "model": "gpt-5.2",
+        "output": [
+          {
+            "type": "message",
+            "id": "msg_chatcmpl-2_0",
+            "status": "completed",
+            "role": "assistant",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "A",
+                "annotations": []
+              }
+            ]
+          }
+        ],
+        "usage": {
+          "input_tokens": 10,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 2,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 12
+        }
+      },
+      "losses": [
+        {
+          "param": "n",
+          "path": "choices",
+          "action": "dropped"
+        }
+      ]
+    },
+    "messages": {
+      "body": {
+        "id": "chatcmpl-2",
+        "type": "message",
+        "role": "assistant",
+        "model": "gpt-5.2",
+        "content": [
+          {
+            "type": "text",
+            "text": "A"
+          }
+        ],
+        "stop_reason": "max_tokens",
+        "stop_sequence": null,
+        "usage": {
+          "input_tokens": 10,
+          "output_tokens": 2,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0
+        }
+      },
+      "losses": [
+        {
+          "param": "n",
+          "path": "choices",
+          "action": "dropped"
+        }
+      ]
+    }
+  }
+}

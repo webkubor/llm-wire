@@ -1,0 +1,77 @@
+{
+  "description": "High reasoning effort with an output limit too small for the mapped thinking budget.",
+  "kind": "request",
+  "source": {
+    "protocol": "chat",
+    "body": {
+      "model": "gpt-5.2",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Prove there are infinitely many primes."
+        }
+      ],
+      "reasoning_effort": "high",
+      "max_completion_tokens": 2000
+    }
+  },
+  "expect": {
+    "responses": {
+      "body": {
+        "model": "gpt-5.2",
+        "input": [
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Prove there are infinitely many primes."
+              }
+            ]
+          }
+        ],
+        "max_output_tokens": 2000,
+        "reasoning": {
+          "effort": "high"
+        },
+        "store": false
+      },
+      "losses": [
+        {
+          "param": "store",
+          "path": "store",
+          "action": "defaulted"
+        }
+      ]
+    },
+    "messages": {
+      "body": {
+        "model": "gpt-5.2",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Prove there are infinitely many primes."
+          }
+        ],
+        "max_tokens": 2000,
+        "thinking": {
+          "type": "enabled",
+          "budget_tokens": 1024
+        }
+      },
+      "losses": [
+        {
+          "param": "reasoning",
+          "path": "reasoning_effort",
+          "action": "approximated"
+        },
+        {
+          "param": "reasoning",
+          "path": "thinking.budget_tokens",
+          "action": "approximated"
+        }
+      ]
+    }
+  }
+}

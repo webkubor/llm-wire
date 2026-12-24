@@ -1,0 +1,172 @@
+{
+  "description": "Structured output, multiple candidates, logprobs, reasoning effort and verbosity.",
+  "kind": "request",
+  "source": {
+    "protocol": "chat",
+    "body": {
+      "model": "gpt-5.2",
+      "messages": [
+        {
+          "role": "developer",
+          "content": "Reply in JSON."
+        },
+        {
+          "role": "user",
+          "content": "Classify: \"great product\""
+        }
+      ],
+      "response_format": {
+        "type": "json_schema",
+        "json_schema": {
+          "name": "sentiment",
+          "strict": true,
+          "schema": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "enum": [
+                  "pos",
+                  "neg"
+                ]
+              }
+            },
+            "required": [
+              "label"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "n": 2,
+      "logprobs": true,
+      "top_logprobs": 3,
+      "reasoning_effort": "high",
+      "verbosity": "low",
+      "max_completion_tokens": 32000
+    }
+  },
+  "expect": {
+    "responses": {
+      "body": {
+        "model": "gpt-5.2",
+        "input": [
+          {
+            "type": "message",
+            "role": "developer",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Reply in JSON."
+              }
+            ]
+          },
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "Classify: \"great product\""
+              }
+            ]
+          }
+        ],
+        "max_output_tokens": 32000,
+        "include": [
+          "message.output_text.logprobs"
+        ],
+        "top_logprobs": 3,
+        "text": {
+          "format": {
+            "type": "json_schema",
+            "name": "sentiment",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "enum": [
+                    "pos",
+                    "neg"
+                  ]
+                }
+              },
+              "required": [
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "strict": true
+          },
+          "verbosity": "low"
+        },
+        "reasoning": {
+          "effort": "high"
+        },
+        "store": false
+      },
+      "losses": [
+        {
+          "param": "n",
+          "path": "n",
+          "action": "dropped"
+        },
+        {
+          "param": "store",
+          "path": "store",
+          "action": "defaulted"
+        }
+      ]
+    },
+    "messages": {
+      "body": {
+        "model": "gpt-5.2",
+        "system": "Reply in JSON.",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Classify: \"great product\""
+          }
+        ],
+        "max_tokens": 32000,
+        "thinking": {
+          "type": "enabled",
+          "budget_tokens": 24576
+        }
+      },
+      "losses": [
+        {
+          "param": "reasoning",
+          "path": "reasoning_effort",
+          "action": "approximated"
+        },
+        {
+          "param": "n",
+          "path": "n",
+          "action": "dropped"
+        },
+        {
+          "param": "logprobs",
+          "path": "logprobs",
+          "action": "dropped"
+        },
+        {
+          "param": "top_logprobs",
+          "path": "top_logprobs",
+          "action": "dropped"
+        },
+        {
+          "param": "response_format",
+          "path": "response_format",
+          "action": "dropped"
+        },
+        {
+          "param": "verbosity",
+          "path": "verbosity",
+          "action": "dropped"
+        }
+      ]
+    }
+  }
+}
