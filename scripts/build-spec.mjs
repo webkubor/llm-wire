@@ -53,9 +53,11 @@ for (const p of spec.params) {
 
 // Every param id the code reports must exist in the spec.
 const srcIds = new Set()
-for (const file of readdirSync(join(root, 'src/protocols'))) {
-  const text = readFileSync(join(root, 'src/protocols', file), 'utf8')
-  for (const m of text.matchAll(/log\.(?:drop|approx|defaulted)\(\s*'([^']+)'/g)) srcIds.add(m[1])
+for (const dir of ['src/protocols', 'src/stream']) {
+  for (const file of readdirSync(join(root, dir))) {
+    const text = readFileSync(join(root, dir, file), 'utf8')
+    for (const m of text.matchAll(/log\.(?:drop|approx|defaulted)\(\s*'([^']+)'/g)) if (!m[1].startsWith('unknown:')) srcIds.add(m[1])
+  }
 }
 for (const id of srcIds) if (!ids.has(id)) errors.push(`src reports "${id}" but spec/params.yaml has no such param`)
 

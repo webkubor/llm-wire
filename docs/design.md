@@ -38,6 +38,8 @@ Some targets reject combinations that are fine at the source. The emitter resolv
 
 ## What llm-wire deliberately does not do
 
+Streams follow the same rule; see [streaming.md](streaming.md) for how ordering, errors and truncation are handled.
+
 No HTTP, no keys, no routing, no retries, no billing. Those depend on server state and belong to the gateway. llm-wire gives the gateway the inputs it needs: the converted body, the loss list (to log, to put in a header, or to refuse the request), and normalised usage ([usage.md](usage.md)).
 
 ## Fixtures are claims, not snapshots

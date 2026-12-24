@@ -112,3 +112,10 @@
 | `usage` | ⇄ | ⇄ | ⇄ | ⇄ | ⇄ | ⇄ | Normalised so `input` always includes cached tokens. Anthropic input_tokens excludes cache reads and writes; it is re-derived on the way back. |
 | `usage.cache_write` | · | · | · | · | ✗ | ✗ | Dropped as a separate field; the tokens stay counted in the input total. |
 | `usage.reasoning` | ✓ | ✗ | ✓ | ✗ | · | · | Dropped as a separate field; the tokens stay counted in output. |
+
+## stream
+
+| param | Chat→Resp | Chat→Msgs | Resp→Chat | Resp→Msgs | Msgs→Chat | Msgs→Resp | notes |
+|---|---|---|---|---|---|---|---|
+| `stream.error` | · | · | ≈ | ✓ | ≈ | ✓ | The converter's `finish` stays undefined and `error` is set, so a gateway never reports the stream as successful. Chat documents no stream error event: a data: {"error": …} chunk is sent (the OpenAI SDKs raise on it) and [DONE] is withheld. Error codes outside Anthropic's error types are reported as api_error (approximated). |
+| `stream.truncated` **H** | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | Detected by end(). `truncated` is set, `finish` is undefined, and the target gets its error signal instead of a normal ending. Ends with an error event instead of response.completed. Ends with an api_error event instead of message_stop. Ends with a data: {"error": …} chunk and no [DONE]. |

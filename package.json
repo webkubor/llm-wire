@@ -1,6 +1,6 @@
 {
   "name": "llm-wire",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Lossless-or-loud protocol conversion between OpenAI Chat Completions, OpenAI Responses and Anthropic Messages — a language-agnostic parameter matrix, a conformance fixture suite, and a zero-dependency TypeScript reference implementation that reports every parameter it cannot carry.",
   "license": "MIT",
   "type": "module",
@@ -46,7 +46,7 @@
     "./package.json": "./package.json"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "files": [
     "dist",

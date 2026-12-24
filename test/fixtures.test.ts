@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { convertRequest, convertResponse, type Protocol } from '../src'
+import { convertRequest, convertResponse, convertStream, type Protocol, type SSEEvent } from '../src'
 
 const NOW = 1766563200
 const root = join(__dirname, '..', 'fixtures')
@@ -29,3 +29,28 @@ for (const kind of ['request', 'response'] as const) {
     }
   })
 }
+
+interface StreamFixture {
+  description: string
+  options?: Record<string, unknown>
+  source: { protocol: Protocol; events: SSEEvent[] }
+  expect: Record<string, Record<string, unknown>>
+}
+
+describe('stream fixtures', () => {
+  for (const file of readdirSync(join(root, 'stream')).filter((f) => f.endsWith('.json'))) {
+    const fx = JSON.parse(readFileSync(join(root, 'stream', file), 'utf8')) as StreamFixture
+    for (const [to, want] of Object.entries(fx.expect)) {
+      it(`${file.replace('.json', '')}: ${fx.source.protocol} → ${to}`, () => {
+        const r = convertStream(fx.source.events, { ...(fx.options ?? {}), from: fx.source.protocol, to: to as Protocol, now: NOW })
+        expect(r.events).toEqual(want.events)
+        expect(r.losses.map(({ param, path, action }) => ({ param, path, action }))).toEqual(want.losses)
+        expect(r.finish ?? null).toEqual(want.finish)
+        expect(r.usage ?? null).toEqual(want.usage)
+        expect(r.truncated).toBe(want.truncated)
+        expect(r.committed).toBe(want.committed)
+        expect(r.error).toEqual(want.error)
+      })
+    }
+  }
+})

@@ -1,0 +1,559 @@
+{
+  "description": "Two parallel tool calls whose argument fragments interleave by tool_calls[].index; each call must keep its id, name and arguments.",
+  "kind": "stream",
+  "source": {
+    "protocol": "chat",
+    "events": [
+      {
+        "data": {
+          "id": "chatcmpl-1",
+          "object": "chat.completion.chunk",
+          "created": 1766563200,
+          "model": "gpt-4.1",
+          "system_fingerprint": null,
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": null
+              },
+              "logprobs": null,
+              "finish_reason": null
+            }
+          ]
+        }
+      },
+      {
+        "data": {
+          "id": "chatcmpl-1",
+          "object": "chat.completion.chunk",
+          "created": 1766563200,
+          "model": "gpt-4.1",
+          "system_fingerprint": null,
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_a",
+                    "type": "function",
+                    "function": {
+                      "name": "get_weather",
+                      "arguments": ""
+                    }
+                  }
+                ]
+              },
+              "logprobs": null,
+              "finish_reason": null
+            }
+          ]
+        }
+      },
+      {
+        "data": {
+          "id": "chatcmpl-1",
+          "object": "chat.completion.chunk",
+          "created": 1766563200,
+          "model": "gpt-4.1",
+          "system_fingerprint": null,
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "tool_calls": [
+                  {
+                    "index": 1,
+                    "id": "call_b",
+                    "type": "function",
+                    "function": {
+                      "name": "get_time",
+                      "arguments": ""
+                    }
+                  }
+                ]
+              },
+              "logprobs": null,
+              "finish_reason": null
+            }
+          ]
+        }
+      },
+      {
+        "data": {
+          "id": "chatcmpl-1",
+          "object": "chat.completion.chunk",
+          "created": 1766563200,
+          "model": "gpt-4.1",
+          "system_fingerprint": null,
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "function": {
+                      "arguments": "{\"city\":"
+                    }
+                  }
+                ]
+              },
+              "logprobs": null,
+              "finish_reason": null
+            }
+          ]
+        }
+      },
+      {
+        "data": {
+          "id": "chatcmpl-1",
+          "object": "chat.completion.chunk",
+          "created": 1766563200,
+          "model": "gpt-4.1",
+          "system_fingerprint": null,
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "tool_calls": [
+                  {
+                    "index": 1,
+                    "function": {
+                      "arguments": "{\"tz\":"
+                    }
+                  }
+                ]
+              },
+              "logprobs": null,
+              "finish_reason": null
+            }
+          ]
+        }
+      },
+      {
+        "data": {
+          "id": "chatcmpl-1",
+          "object": "chat.completion.chunk",
+          "created": 1766563200,
+          "model": "gpt-4.1",
+          "system_fingerprint": null,
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "function": {
+                      "arguments": "\"Paris\"}"
+                    }
+                  }
+                ]
+              },
+              "logprobs": null,
+              "finish_reason": null
+            }
+          ]
+        }
+      },
+      {
+        "data": {
+          "id": "chatcmpl-1",
+          "object": "chat.completion.chunk",
+          "created": 1766563200,
+          "model": "gpt-4.1",
+          "system_fingerprint": null,
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "tool_calls": [
+                  {
+                    "index": 1,
+                    "function": {
+                      "arguments": "\"CET\"}"
+                    }
+                  }
+                ]
+              },
+              "logprobs": null,
+              "finish_reason": null
+            }
+          ]
+        }
+      },
+      {
+        "data": {
+          "id": "chatcmpl-1",
+          "object": "chat.completion.chunk",
+          "created": 1766563200,
+          "model": "gpt-4.1",
+          "system_fingerprint": null,
+          "choices": [
+            {
+              "index": 0,
+              "delta": {},
+              "logprobs": null,
+              "finish_reason": "tool_calls"
+            }
+          ]
+        }
+      },
+      {
+        "data": "[DONE]"
+      }
+    ]
+  },
+  "expect": {
+    "responses": {
+      "events": [
+        {
+          "event": "response.created",
+          "data": {
+            "type": "response.created",
+            "sequence_number": 0,
+            "response": {
+              "id": "chatcmpl-1",
+              "object": "response",
+              "created_at": 1766563200,
+              "status": "in_progress",
+              "error": null,
+              "incomplete_details": null,
+              "model": "gpt-4.1",
+              "output": [],
+              "usage": null
+            }
+          }
+        },
+        {
+          "event": "response.in_progress",
+          "data": {
+            "type": "response.in_progress",
+            "sequence_number": 1,
+            "response": {
+              "id": "chatcmpl-1",
+              "object": "response",
+              "created_at": 1766563200,
+              "status": "in_progress",
+              "error": null,
+              "incomplete_details": null,
+              "model": "gpt-4.1",
+              "output": [],
+              "usage": null
+            }
+          }
+        },
+        {
+          "event": "response.output_item.added",
+          "data": {
+            "type": "response.output_item.added",
+            "sequence_number": 2,
+            "output_index": 0,
+            "item": {
+              "id": "fc_chatcmpl-1_0",
+              "type": "function_call",
+              "status": "in_progress",
+              "arguments": "",
+              "call_id": "call_a",
+              "name": "get_weather"
+            }
+          }
+        },
+        {
+          "event": "response.function_call_arguments.delta",
+          "data": {
+            "type": "response.function_call_arguments.delta",
+            "sequence_number": 3,
+            "item_id": "fc_chatcmpl-1_0",
+            "output_index": 0,
+            "delta": "{\"city\":"
+          }
+        },
+        {
+          "event": "response.function_call_arguments.delta",
+          "data": {
+            "type": "response.function_call_arguments.delta",
+            "sequence_number": 4,
+            "item_id": "fc_chatcmpl-1_0",
+            "output_index": 0,
+            "delta": "\"Paris\"}"
+          }
+        },
+        {
+          "event": "response.function_call_arguments.done",
+          "data": {
+            "type": "response.function_call_arguments.done",
+            "sequence_number": 5,
+            "item_id": "fc_chatcmpl-1_0",
+            "output_index": 0,
+            "arguments": "{\"city\":\"Paris\"}"
+          }
+        },
+        {
+          "event": "response.output_item.done",
+          "data": {
+            "type": "response.output_item.done",
+            "sequence_number": 6,
+            "output_index": 0,
+            "item": {
+              "id": "fc_chatcmpl-1_0",
+              "type": "function_call",
+              "status": "completed",
+              "arguments": "{\"city\":\"Paris\"}",
+              "call_id": "call_a",
+              "name": "get_weather"
+            }
+          }
+        },
+        {
+          "event": "response.output_item.added",
+          "data": {
+            "type": "response.output_item.added",
+            "sequence_number": 7,
+            "output_index": 1,
+            "item": {
+              "id": "fc_chatcmpl-1_1",
+              "type": "function_call",
+              "status": "in_progress",
+              "arguments": "",
+              "call_id": "call_b",
+              "name": "get_time"
+            }
+          }
+        },
+        {
+          "event": "response.function_call_arguments.delta",
+          "data": {
+            "type": "response.function_call_arguments.delta",
+            "sequence_number": 8,
+            "item_id": "fc_chatcmpl-1_1",
+            "output_index": 1,
+            "delta": "{\"tz\":"
+          }
+        },
+        {
+          "event": "response.function_call_arguments.delta",
+          "data": {
+            "type": "response.function_call_arguments.delta",
+            "sequence_number": 9,
+            "item_id": "fc_chatcmpl-1_1",
+            "output_index": 1,
+            "delta": "\"CET\"}"
+          }
+        },
+        {
+          "event": "response.function_call_arguments.done",
+          "data": {
+            "type": "response.function_call_arguments.done",
+            "sequence_number": 10,
+            "item_id": "fc_chatcmpl-1_1",
+            "output_index": 1,
+            "arguments": "{\"tz\":\"CET\"}"
+          }
+        },
+        {
+          "event": "response.output_item.done",
+          "data": {
+            "type": "response.output_item.done",
+            "sequence_number": 11,
+            "output_index": 1,
+            "item": {
+              "id": "fc_chatcmpl-1_1",
+              "type": "function_call",
+              "status": "completed",
+              "arguments": "{\"tz\":\"CET\"}",
+              "call_id": "call_b",
+              "name": "get_time"
+            }
+          }
+        },
+        {
+          "event": "response.completed",
+          "data": {
+            "type": "response.completed",
+            "sequence_number": 12,
+            "response": {
+              "id": "chatcmpl-1",
+              "object": "response",
+              "created_at": 1766563200,
+              "status": "completed",
+              "error": null,
+              "incomplete_details": null,
+              "model": "gpt-4.1",
+              "output": [
+                {
+                  "id": "fc_chatcmpl-1_0",
+                  "type": "function_call",
+                  "status": "completed",
+                  "arguments": "{\"city\":\"Paris\"}",
+                  "call_id": "call_a",
+                  "name": "get_weather"
+                },
+                {
+                  "id": "fc_chatcmpl-1_1",
+                  "type": "function_call",
+                  "status": "completed",
+                  "arguments": "{\"tz\":\"CET\"}",
+                  "call_id": "call_b",
+                  "name": "get_time"
+                }
+              ],
+              "usage": null
+            }
+          }
+        }
+      ],
+      "losses": [],
+      "finish": "tool_calls",
+      "usage": null,
+      "truncated": false,
+      "committed": true
+    },
+    "messages": {
+      "events": [
+        {
+          "event": "message_start",
+          "data": {
+            "type": "message_start",
+            "message": {
+              "id": "chatcmpl-1",
+              "type": "message",
+              "role": "assistant",
+              "model": "gpt-4.1",
+              "content": [],
+              "stop_reason": null,
+              "stop_sequence": null,
+              "usage": {
+                "input_tokens": 0,
+                "output_tokens": 0
+              }
+            }
+          }
+        },
+        {
+          "event": "content_block_start",
+          "data": {
+            "type": "content_block_start",
+            "index": 0,
+            "content_block": {
+              "type": "tool_use",
+              "id": "call_a",
+              "name": "get_weather",
+              "input": {}
+            }
+          }
+        },
+        {
+          "event": "content_block_delta",
+          "data": {
+            "type": "content_block_delta",
+            "index": 0,
+            "delta": {
+              "type": "input_json_delta",
+              "partial_json": "{\"city\":"
+            }
+          }
+        },
+        {
+          "event": "content_block_delta",
+          "data": {
+            "type": "content_block_delta",
+            "index": 0,
+            "delta": {
+              "type": "input_json_delta",
+              "partial_json": "\"Paris\"}"
+            }
+          }
+        },
+        {
+          "event": "content_block_stop",
+          "data": {
+            "type": "content_block_stop",
+            "index": 0
+          }
+        },
+        {
+          "event": "content_block_start",
+          "data": {
+            "type": "content_block_start",
+            "index": 1,
+            "content_block": {
+              "type": "tool_use",
+              "id": "call_b",
+              "name": "get_time",
+              "input": {}
+            }
+          }
+        },
+        {
+          "event": "content_block_delta",
+          "data": {
+            "type": "content_block_delta",
+            "index": 1,
+            "delta": {
+              "type": "input_json_delta",
+              "partial_json": "{\"tz\":"
+            }
+          }
+        },
+        {
+          "event": "content_block_delta",
+          "data": {
+            "type": "content_block_delta",
+            "index": 1,
+            "delta": {
+              "type": "input_json_delta",
+              "partial_json": "\"CET\"}"
+            }
+          }
+        },
+        {
+          "event": "content_block_stop",
+          "data": {
+            "type": "content_block_stop",
+            "index": 1
+          }
+        },
+        {
+          "event": "message_delta",
+          "data": {
+            "type": "message_delta",
+            "delta": {
+              "stop_reason": "tool_use",
+              "stop_sequence": null
+            },
+            "usage": {
+              "output_tokens": 0
+            }
+          }
+        },
+        {
+          "event": "message_stop",
+          "data": {
+            "type": "message_stop"
+          }
+        }
+      ],
+      "losses": [
+        {
+          "param": "usage",
+          "path": "message_start.message.usage",
+          "action": "defaulted"
+        },
+        {
+          "param": "usage",
+          "path": "usage.output_tokens",
+          "action": "defaulted"
+        }
+      ],
+      "finish": "tool_calls",
+      "usage": null,
+      "truncated": false,
+      "committed": true
+    }
+  }
+}

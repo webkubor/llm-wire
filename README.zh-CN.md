@@ -24,7 +24,7 @@ $ llm-wire convert --from chat --to messages --strict-hard request.json; echo $?
 
 | 层 | 是什么 | 给谁用 |
 |---|---|---|
-| [`spec/params.yaml`](spec/params.yaml) → [兼容矩阵](docs/matrix.md) | 56 个参数 × 6 个转换方向：原样带过去、换字段、近似、丢弃、补默认值，每格写明原因 | 用任何语言写网关的人；在几种接口之间做选择的人 |
+| [`spec/params.yaml`](spec/params.yaml) → [兼容矩阵](docs/matrix.md) | 58 个参数 × 6 个转换方向：原样带过去、换字段、近似、丢弃、补默认值，每格写明原因 | 用任何语言写网关的人；在几种接口之间做选择的人 |
 | [`fixtures/`](fixtures) | 一致性用例：输入这个请求体，应输出这个请求体和这些丢失记录，纯 JSON | Go、Python、Rust 写的网关，拿去跑自己的转换器 |
 | `llm-wire`（npm） | 零依赖 TypeScript 参考实现加命令行 | Node 写的网关、代理、agent，以及在终端里排查 |
 
@@ -34,6 +34,7 @@ $ llm-wire convert --from chat --to messages --strict-hard request.json; echo $?
 - **用量统一口径。** Anthropic 的 `input_tokens` 不含缓存读写，OpenAI 的含。直接当成对方的字段转发，缓存多的请求会差出十倍以上的计费。详见 [docs/usage.md](docs/usage.md)。
 - **目标协议的限制当场处理，不往上游甩。** Anthropic 不允许思考加强制调用工具、思考时改 temperature、思考预算不小于 max_tokens。llm-wire 输出合法请求并报出放弃了什么，而不是生成一个必然 400 的请求。
 - **隐私默认值不翻转。** Responses 默认保存对话，Chat 和 Messages 不保存。转成 Responses 时显式写 `store: false` 并报出来。
+- **流式出错不装成功。** 流没等到结束事件（`[DONE]`、`response.completed`、`message_stop`）就断了，或者中途来了错误事件，都会报出来，并按目标协议的错误方式发给客户端，不会当成正常结束。Chat 交错发来的并行工具调用转成 Responses 或 Messages 时，每个调用的 id、名字、参数各归各的。详见 [docs/streaming.md](docs/streaming.md)。
 - **严格模式**：任何丢失都抛错，或者只对[硬参数](docs/hard-params.md)抛错，也就是丢了会悄悄改变结果的那些（`n`、结构化输出、工具、附件、会话状态）。
 
 ## 用法
@@ -46,15 +47,17 @@ res.setHeader('X-LLM-Wire-Dropped', lossHeader(req.losses))
 const out = convertResponse(await callAnthropic(req.body), { from: 'messages', to: 'chat' })
 ```
 
+流式响应用 `createStreamConverter({ from, to })`，逐个事件 `push`，上游断开时调 `end()`。`committed` 表示内容已经发给客户端、不能再切换上游；`usage`、`finish`、`truncated`、`losses` 在结束后可读。命令行加 `--stream`。
+
 命令行、用例格式和路线图见[英文 README](README.md)。
 
 ## 范围
 
-包含：三种协议的请求体和非流式响应；函数工具和工具往返；图片；结构化输出；思考；用量；结束原因。
+包含：三种协议的请求体、非流式响应和流式响应（SSE）；函数工具和工具往返；图片；结构化输出；思考；用量；结束原因。
 
 不包含：HTTP、密钥、路由、重试、计费。这些依赖服务端状态，属于网关本身。
 
-路线图：v0.2 流式状态机；v0.3 Gemini 和文件、音频输入；v0.4 本地代理（让 Claude Code 接 OpenAI 兼容模型、Codex 接 Anthropic 模型）；v0.5 网关体检，用用例集当黑盒探针，报告任意网关丢了什么。
+路线图：v0.2 流式转换（已发布）；v0.3 Gemini 和文件、音频输入；v0.4 本地代理（让 Claude Code 接 OpenAI 兼容模型、Codex 接 Anthropic 模型）；v0.5 网关体检，用用例集当黑盒探针，报告任意网关丢了什么。
 
 觉得矩阵里哪一格不对，开 issue 附上厂商文档链接，规范以文档为准。
 

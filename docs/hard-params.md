@@ -12,6 +12,7 @@ A **hard** parameter is one whose loss changes the result in a way the caller is
 | `previous_response_id` | a model that has lost the conversation |
 | `content.image` / `content.file` / `content.audio` | an answer to a prompt with the attachment missing |
 | `tool_result.image` | a tool result without its screenshot |
+| `stream.truncated` | a partial streamed answer that ends like a finished one (see [streaming](streaming.md)) |
 
 Suggested policy for a gateway:
 

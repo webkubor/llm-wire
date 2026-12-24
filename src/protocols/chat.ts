@@ -349,7 +349,7 @@ function emitChatMessages(messages: IRMessage[], log: LossLog): Obj[] {
 
 // ---------------------------------------------------------------- responses
 
-const FINISH_FROM_CHAT: Record<string, IRFinish> = {
+export const FINISH_FROM_CHAT: Record<string, IRFinish> = {
   stop: 'stop',
   length: 'length',
   tool_calls: 'tool_calls',
@@ -410,6 +410,22 @@ export function emitChatUsage(u: IRUsage, log: LossLog): Obj {
   return out
 }
 
+export function emitChatFinish(finish: IRFinish, log: LossLog): string {
+  switch (finish) {
+    case 'stop':
+    case 'length':
+    case 'tool_calls':
+    case 'content_filter':
+      return finish
+    case 'refusal':
+      log.approx('finish_reason', 'finish_reason', 'model refusal reported as content_filter')
+      return 'content_filter'
+    default:
+      log.approx('finish_reason', 'finish_reason', `stop reason "${finish}" has no Chat equivalent; reported as stop`)
+      return 'stop'
+  }
+}
+
 export function emitChatResponse(res: IRResponse, log: LossLog, now: number): Obj {
   const message: Obj = { role: 'assistant' }
   const text = joinText(res.parts)
@@ -424,22 +440,7 @@ export function emitChatResponse(res: IRResponse, log: LossLog, now: number): Ob
     if (p.type === 'reasoning') log.drop('content.reasoning', p.src ?? `parts[${i}]`, 'Chat responses have no standard reasoning field')
   })
 
-  let finish: string
-  switch (res.finish) {
-    case 'stop':
-    case 'length':
-    case 'tool_calls':
-    case 'content_filter':
-      finish = res.finish
-      break
-    case 'refusal':
-      finish = 'content_filter'
-      log.approx('finish_reason', 'finish_reason', 'model refusal reported as content_filter')
-      break
-    default:
-      finish = 'stop'
-      log.approx('finish_reason', 'finish_reason', `stop reason "${res.finish}" has no Chat equivalent; reported as stop`)
-  }
+  const finish = emitChatFinish(res.finish, log)
   if (res.stopSequence) log.drop('stop_sequence', 'stop_sequence', 'Chat does not report which stop sequence matched')
 
   const body: Obj = {

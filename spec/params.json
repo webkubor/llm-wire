@@ -1872,6 +1872,86 @@
           "action": "n/a"
         }
       }
+    },
+    {
+      "id": "stream.error",
+      "group": "stream",
+      "title": "Error event mid-stream",
+      "hard": false,
+      "fields": {
+        "chat": null,
+        "responses": "event: error",
+        "messages": "event: error"
+      },
+      "note": "The converter's `finish` stays undefined and `error` is set, so a gateway never reports the stream as successful.",
+      "fixtures": [
+        "stream/messages-error"
+      ],
+      "matrix": {
+        "chat->responses": {
+          "action": "n/a"
+        },
+        "chat->messages": {
+          "action": "n/a"
+        },
+        "responses->chat": {
+          "action": "approximated",
+          "note": "Chat documents no stream error event: a data: {\"error\": …} chunk is sent (the OpenAI SDKs raise on it) and [DONE] is withheld."
+        },
+        "responses->messages": {
+          "action": "carried",
+          "note": "Error codes outside Anthropic's error types are reported as api_error (approximated)."
+        },
+        "messages->chat": {
+          "action": "approximated",
+          "note": "Chat documents no stream error event: a data: {\"error\": …} chunk is sent (the OpenAI SDKs raise on it) and [DONE] is withheld."
+        },
+        "messages->responses": {
+          "action": "carried"
+        }
+      }
+    },
+    {
+      "id": "stream.truncated",
+      "group": "stream",
+      "title": "Stream ended without its terminal event",
+      "hard": true,
+      "fields": {
+        "chat": "data: [DONE]",
+        "responses": "response.completed / incomplete / failed",
+        "messages": "message_stop"
+      },
+      "note": "Detected by end(). `truncated` is set, `finish` is undefined, and the target gets its error signal instead of a normal ending.",
+      "fixtures": [
+        "stream/responses-truncated",
+        "stream/chat-truncated"
+      ],
+      "matrix": {
+        "chat->responses": {
+          "action": "dropped",
+          "note": "Ends with an error event instead of response.completed."
+        },
+        "chat->messages": {
+          "action": "dropped",
+          "note": "Ends with an api_error event instead of message_stop."
+        },
+        "responses->chat": {
+          "action": "dropped",
+          "note": "Ends with a data: {\"error\": …} chunk and no [DONE]."
+        },
+        "responses->messages": {
+          "action": "dropped",
+          "note": "Ends with an api_error event instead of message_stop."
+        },
+        "messages->chat": {
+          "action": "dropped",
+          "note": "Ends with a data: {\"error\": …} chunk and no [DONE]."
+        },
+        "messages->responses": {
+          "action": "dropped",
+          "note": "Ends with an error event instead of response.completed."
+        }
+      }
     }
   ]
 }

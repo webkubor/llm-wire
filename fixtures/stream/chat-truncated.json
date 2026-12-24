@@ -1,0 +1,246 @@
+{
+  "description": "The connection drops in the middle of a tool call: no finish_reason and no [DONE]. It must be reported, not passed off as success.",
+  "kind": "stream",
+  "source": {
+    "protocol": "chat",
+    "events": [
+      {
+        "data": {
+          "id": "chatcmpl-2",
+          "object": "chat.completion.chunk",
+          "created": 1766563200,
+          "model": "gpt-4.1",
+          "system_fingerprint": null,
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": null
+              },
+              "logprobs": null,
+              "finish_reason": null
+            }
+          ]
+        }
+      },
+      {
+        "data": {
+          "id": "chatcmpl-2",
+          "object": "chat.completion.chunk",
+          "created": 1766563200,
+          "model": "gpt-4.1",
+          "system_fingerprint": null,
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_x",
+                    "type": "function",
+                    "function": {
+                      "name": "search",
+                      "arguments": ""
+                    }
+                  }
+                ]
+              },
+              "logprobs": null,
+              "finish_reason": null
+            }
+          ]
+        }
+      },
+      {
+        "data": {
+          "id": "chatcmpl-2",
+          "object": "chat.completion.chunk",
+          "created": 1766563200,
+          "model": "gpt-4.1",
+          "system_fingerprint": null,
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "function": {
+                      "arguments": "{\"q\":\"wea"
+                    }
+                  }
+                ]
+              },
+              "logprobs": null,
+              "finish_reason": null
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "expect": {
+    "responses": {
+      "events": [
+        {
+          "event": "response.created",
+          "data": {
+            "type": "response.created",
+            "sequence_number": 0,
+            "response": {
+              "id": "chatcmpl-2",
+              "object": "response",
+              "created_at": 1766563200,
+              "status": "in_progress",
+              "error": null,
+              "incomplete_details": null,
+              "model": "gpt-4.1",
+              "output": [],
+              "usage": null
+            }
+          }
+        },
+        {
+          "event": "response.in_progress",
+          "data": {
+            "type": "response.in_progress",
+            "sequence_number": 1,
+            "response": {
+              "id": "chatcmpl-2",
+              "object": "response",
+              "created_at": 1766563200,
+              "status": "in_progress",
+              "error": null,
+              "incomplete_details": null,
+              "model": "gpt-4.1",
+              "output": [],
+              "usage": null
+            }
+          }
+        },
+        {
+          "event": "response.output_item.added",
+          "data": {
+            "type": "response.output_item.added",
+            "sequence_number": 2,
+            "output_index": 0,
+            "item": {
+              "id": "fc_chatcmpl-2_0",
+              "type": "function_call",
+              "status": "in_progress",
+              "arguments": "",
+              "call_id": "call_x",
+              "name": "search"
+            }
+          }
+        },
+        {
+          "event": "response.function_call_arguments.delta",
+          "data": {
+            "type": "response.function_call_arguments.delta",
+            "sequence_number": 3,
+            "item_id": "fc_chatcmpl-2_0",
+            "output_index": 0,
+            "delta": "{\"q\":\"wea"
+          }
+        },
+        {
+          "event": "error",
+          "data": {
+            "type": "error",
+            "sequence_number": 4,
+            "code": null,
+            "message": "upstream stream ended before completion",
+            "param": null
+          }
+        }
+      ],
+      "losses": [
+        {
+          "param": "stream.truncated",
+          "path": "events[3]",
+          "action": "dropped"
+        }
+      ],
+      "finish": null,
+      "usage": null,
+      "truncated": true,
+      "committed": true
+    },
+    "messages": {
+      "events": [
+        {
+          "event": "message_start",
+          "data": {
+            "type": "message_start",
+            "message": {
+              "id": "chatcmpl-2",
+              "type": "message",
+              "role": "assistant",
+              "model": "gpt-4.1",
+              "content": [],
+              "stop_reason": null,
+              "stop_sequence": null,
+              "usage": {
+                "input_tokens": 0,
+                "output_tokens": 0
+              }
+            }
+          }
+        },
+        {
+          "event": "content_block_start",
+          "data": {
+            "type": "content_block_start",
+            "index": 0,
+            "content_block": {
+              "type": "tool_use",
+              "id": "call_x",
+              "name": "search",
+              "input": {}
+            }
+          }
+        },
+        {
+          "event": "content_block_delta",
+          "data": {
+            "type": "content_block_delta",
+            "index": 0,
+            "delta": {
+              "type": "input_json_delta",
+              "partial_json": "{\"q\":\"wea"
+            }
+          }
+        },
+        {
+          "event": "error",
+          "data": {
+            "type": "error",
+            "error": {
+              "type": "api_error",
+              "message": "upstream stream ended before completion"
+            }
+          }
+        }
+      ],
+      "losses": [
+        {
+          "param": "usage",
+          "path": "message_start.message.usage",
+          "action": "defaulted"
+        },
+        {
+          "param": "stream.truncated",
+          "path": "events[3]",
+          "action": "dropped"
+        }
+      ],
+      "finish": null,
+      "usage": null,
+      "truncated": true,
+      "committed": true
+    }
+  }
+}

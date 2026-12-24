@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0
+
+- Streaming response conversion in all six directions: `createStreamConverter({ from, to, strict?, now? })` with `push` / `end`, `losses`, `committed`, `usage`, `finish`, `truncated` and `error`; `convertStream` for buffered event lists. Same-protocol streams pass through unchanged.
+- SSE helpers: `parseSSE`, `SSEParser` (incremental), `formatSSE`.
+- Interleaved parallel Chat tool calls are reordered into contiguous items/blocks for Responses and Messages, keeping each call's id, name and arguments.
+- A stream that ends without its terminal event is reported as `stream.truncated` (a hard parameter) and re-sent as the target's error signal; source error events are forwarded and reported (`stream.error`).
+- Stream fixtures (`fixtures/stream/`, 12 sources × 2 targets) covering text, parallel tool calls, thinking with signature, refusal, max-tokens cut-off, cache usage, truncation and an error event mid-stream.
+- `llm-wire convert --stream`.
+- Requires Node 22+ (Node 18 and 20 are end-of-life).
+
 ## 0.1.0
 
 - Parameter matrix (`spec/params.yaml`, 56 parameters) for OpenAI Chat Completions, OpenAI Responses and Anthropic Messages, generated into `spec/params.json` and `docs/matrix.md`.

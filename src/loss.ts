@@ -45,6 +45,7 @@ export const HARD_PARAMS: readonly string[] = [
   'content.file',
   'content.audio',
   'tool_result.image',
+  'stream.truncated',
 ]
 
 export class LossError extends Error {

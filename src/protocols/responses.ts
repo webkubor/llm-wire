@@ -371,18 +371,19 @@ export function parseResponsesResponse(body: Obj, log: LossLog): IRResponse {
     } else log.drop(`unknown:${String(item.type)}`, path, 'output item type is not converted')
   })
 
-  const status = str(body.status)
   const reason = isObj(body.incomplete_details) ? str(body.incomplete_details.reason) : undefined
-  let finish: IRFinish = 'stop'
-  if (status === 'incomplete') finish = reason === 'content_filter' ? 'content_filter' : 'length'
-  else if (status === 'failed' || status === 'cancelled') finish = 'error'
-  else if (hasCall) finish = 'tool_calls'
-
+  const finish = parseResponsesFinish(str(body.status), reason, hasCall)
   const res: IRResponse = { id: str(body.id) ?? '', model: str(body.model) ?? '', parts, finish }
   put(res, 'created', num(body.created_at))
   const usage = parseResponsesUsage(body.usage)
   if (usage) res.usage = usage
   return res
+}
+
+export function parseResponsesFinish(status: string | undefined, reason: string | undefined, hasCall: boolean): IRFinish {
+  if (status === 'incomplete') return reason === 'content_filter' ? 'content_filter' : 'length'
+  if (status === 'failed' || status === 'cancelled') return 'error'
+  return hasCall ? 'tool_calls' : 'stop'
 }
 
 export function parseResponsesUsage(u: unknown): IRUsage | undefined {
@@ -403,6 +404,26 @@ export function emitResponsesUsage(u: IRUsage, log: LossLog): Obj {
     output_tokens: u.output,
     output_tokens_details: { reasoning_tokens: u.reasoning ?? 0 },
     total_tokens: u.input + u.output,
+  }
+}
+
+export function emitResponsesStatus(finish: IRFinish, log: LossLog): { status: string; incomplete: Obj | null } {
+  switch (finish) {
+    case 'length':
+      return { status: 'incomplete', incomplete: { reason: 'max_output_tokens' } }
+    case 'content_filter':
+      return { status: 'incomplete', incomplete: { reason: 'content_filter' } }
+    case 'refusal':
+      log.approx('finish_reason', 'stop_reason', 'model refusal reported as incomplete/content_filter')
+      return { status: 'incomplete', incomplete: { reason: 'content_filter' } }
+    case 'error':
+      return { status: 'failed', incomplete: null }
+    case 'pause':
+    case 'other':
+      log.approx('finish_reason', 'finish_reason', `stop reason "${finish}" has no Responses equivalent; reported as completed`)
+      return { status: 'completed', incomplete: null }
+    default:
+      return { status: 'completed', incomplete: null }
   }
 }
 
@@ -428,32 +449,7 @@ export function emitResponsesResponse(res: IRResponse, log: LossLog, now: number
   })
   flush()
 
-  let status = 'completed'
-  let incomplete: Obj | null = null
-  switch (res.finish) {
-    case 'length':
-      status = 'incomplete'
-      incomplete = { reason: 'max_output_tokens' }
-      break
-    case 'content_filter':
-      status = 'incomplete'
-      incomplete = { reason: 'content_filter' }
-      break
-    case 'refusal':
-      status = 'incomplete'
-      incomplete = { reason: 'content_filter' }
-      log.approx('finish_reason', 'stop_reason', 'model refusal reported as incomplete/content_filter')
-      break
-    case 'error':
-      status = 'failed'
-      break
-    case 'pause':
-    case 'other':
-      log.approx('finish_reason', 'finish_reason', `stop reason "${res.finish}" has no Responses equivalent; reported as completed`)
-      break
-    default:
-      break
-  }
+  const { status, incomplete } = emitResponsesStatus(res.finish, log)
   if (res.stopSequence) log.drop('stop_sequence', 'stop_sequence', 'Responses does not report which stop sequence matched')
 
   const body: Obj = {

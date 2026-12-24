@@ -371,7 +371,7 @@ function imageBlock(p: IRImage, at: string, log: LossLog): Obj {
 
 // ---------------------------------------------------------------- responses
 
-const FINISH_FROM_MESSAGES: Record<string, IRFinish> = {
+export const FINISH_FROM_MESSAGES: Record<string, IRFinish> = {
   end_turn: 'stop',
   stop_sequence: 'stop',
   max_tokens: 'length',
@@ -425,6 +425,27 @@ export function emitMessagesUsage(u: IRUsage, log: LossLog): Obj {
   }
 }
 
+export function emitMessagesStopReason(finish: IRFinish, stopSequence: string | null | undefined, log: LossLog): string {
+  switch (finish) {
+    case 'stop':
+      return stopSequence ? 'stop_sequence' : 'end_turn'
+    case 'length':
+      return 'max_tokens'
+    case 'tool_calls':
+      return 'tool_use'
+    case 'refusal':
+      return 'refusal'
+    case 'pause':
+      return 'pause_turn'
+    case 'content_filter':
+      log.approx('finish_reason', 'finish_reason', 'content_filter reported as refusal')
+      return 'refusal'
+    default:
+      log.approx('finish_reason', 'finish_reason', `stop reason "${finish}" has no Messages equivalent; reported as end_turn`)
+      return 'end_turn'
+  }
+}
+
 export function emitMessagesResponse(res: IRResponse, log: LossLog): Obj {
   const content: Obj[] = []
   res.parts.forEach((p, i) => {
@@ -444,31 +465,7 @@ export function emitMessagesResponse(res: IRResponse, log: LossLog): Obj {
     }
   })
 
-  let stop: string
-  switch (res.finish) {
-    case 'stop':
-      stop = res.stopSequence ? 'stop_sequence' : 'end_turn'
-      break
-    case 'length':
-      stop = 'max_tokens'
-      break
-    case 'tool_calls':
-      stop = 'tool_use'
-      break
-    case 'refusal':
-      stop = 'refusal'
-      break
-    case 'pause':
-      stop = 'pause_turn'
-      break
-    case 'content_filter':
-      stop = 'refusal'
-      log.approx('finish_reason', 'finish_reason', 'content_filter reported as refusal')
-      break
-    default:
-      stop = 'end_turn'
-      log.approx('finish_reason', 'finish_reason', `stop reason "${res.finish}" has no Messages equivalent; reported as end_turn`)
-  }
+  const stop = emitMessagesStopReason(res.finish, res.stopSequence, log)
 
   const body: Obj = {
     id: res.id,

@@ -1,10 +1,10 @@
-// Runs every fixture against the built package with no dev dependencies, so the runtime
-// can be checked on old Node versions that cannot run the toolchain.
+// Runs every fixture against the built package with no dev dependencies, so each supported
+// Node runtime is checked against what actually ships.
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
-import { convertRequest, convertResponse } from '../dist/index.js'
+import { convertRequest, convertResponse, convertStream } from '../dist/index.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'fixtures')
 let pass = 0
@@ -19,6 +19,16 @@ for (const kind of ['request', 'response']) {
       if (isDeepStrictEqual(got.body, want.body) && isDeepStrictEqual(losses, want.losses)) pass++
       else fails.push(`${kind}/${file} → ${to}`)
     }
+  }
+}
+for (const file of readdirSync(join(root, 'stream')).filter((f) => f.endsWith('.json'))) {
+  const fx = JSON.parse(readFileSync(join(root, 'stream', file), 'utf8'))
+  for (const [to, want] of Object.entries(fx.expect)) {
+    const r = convertStream(fx.source.events, { ...(fx.options ?? {}), from: fx.source.protocol, to, now: 1766563200 })
+    const got = { events: r.events, losses: r.losses.map(({ param, path, action }) => ({ param, path, action })), finish: r.finish ?? null, usage: r.usage ?? null, truncated: r.truncated, committed: r.committed }
+    if (r.error) got.error = r.error
+    if (isDeepStrictEqual(got, want)) pass++
+    else fails.push(`stream/${file} → ${to}`)
   }
 }
 if (fails.length) {
