@@ -35,6 +35,7 @@ export class LossLog {
 
 /** Losses callers rarely notice but always care about (see docs/hard-params.md). */
 export const HARD_PARAMS: readonly string[] = [
+  'messages.prefill',
   'n',
   'response_format',
   'tools',

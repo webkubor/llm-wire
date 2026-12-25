@@ -70,7 +70,7 @@ $ llm-wire convert --from chat --to messages --strict-hard request.json; echo $?
 
 | layer | what it is | who it is for |
 |---|---|---|
-| [`spec/params.yaml`](spec/params.yaml) → [**compatibility matrix**](docs/matrix.md) | 58 parameters × 6 directions: carried, mapped, approximated, dropped or defaulted, with the reason | anyone writing a gateway in any language; anyone choosing which API to target |
+| [`spec/params.yaml`](spec/params.yaml) → [**compatibility matrix**](docs/matrix.md) | 60 parameters × 6 directions: carried, mapped, approximated, dropped or defaulted, with the reason | anyone writing a gateway in any language; anyone choosing which API to target |
 | [`fixtures/`](fixtures) | conformance cases: *this body (or event stream) in → this body + these losses out*, as plain JSON | gateway authors in Go, Python, Rust… — run them against your own converter |
 | `llm-wire` (npm) | zero-dependency TypeScript reference implementation + CLI | Node gateways, proxies, agents, and debugging from the terminal |
 
@@ -93,7 +93,8 @@ npm i llm-wire
 import { convertRequest, convertResponse, HARD_PARAMS, lossHeader, LossError } from 'llm-wire'
 
 // client speaks Chat, upstream speaks Messages
-const req = convertRequest(body, { from: 'chat', to: 'messages', strict: HARD_PARAMS })
+// model: the Claude model you will call; what it rejects is left out. Omit `strict` to never throw on a loss
+const req = convertRequest(body, { from: 'chat', to: 'messages', model: 'claude-opus-5-6', strict: HARD_PARAMS })
 // req.body   → send upstream
 // req.losses → log it, or expose it:
 res.setHeader('X-LLM-Wire-Dropped', lossHeader(req.losses)) // "logprobs, seed, verbosity"

@@ -32,6 +32,22 @@ params:
     to:
       messages: { action: mapped, note: "All system/developer messages are joined into the single top-level system prompt; mid-conversation ones are reported as approximated." }
 
+  - id: messages.prefill
+    group: core
+    title: Final assistant message to continue
+    hard: true
+    fields: { chat: "messages[last, role=assistant]", responses: "input[last, role=assistant]", messages: "messages[last, role=assistant]" }
+    to:
+      messages: { action: carried, note: "Claude 4.6 and later reject it: a \"Continue.\" user message is added and reported as approximated." }
+    fixtures: [request/chat-to-claude-5]
+
+  - id: messages.blank
+    group: core
+    title: Whitespace-only text
+    fields: { chat: "messages[].content", responses: "input[].content", messages: "messages[].content" }
+    to:
+      messages: { action: dropped, note: "Messages rejects blank text. Empty strings and empty messages are left out without a report." }
+
   - id: max_tokens
     group: core
     title: Output token limit
@@ -58,13 +74,13 @@ params:
     group: sampling
     fields: { chat: temperature, responses: temperature, messages: temperature }
     to:
-      messages: { action: approximated, note: "Messages accepts 0–1, OpenAI 0–2: values above 1 are clamped. Dropped while extended thinking is on." }
+      messages: { action: approximated, note: "Messages accepts 0–1, OpenAI 0–2: values above 1 are clamped. Dropped while extended thinking is on, and on Claude 4.7 and later, which reject sampling parameters." }
 
   - id: top_p
     group: sampling
     fields: { chat: top_p, responses: top_p, messages: top_p }
     to:
-      messages: { action: carried, note: "Dropped while extended thinking is on and top_p < 0.95." }
+      messages: { action: carried, note: "Dropped while extended thinking is on and top_p < 0.95, next to temperature on Claude, and on Claude 4.7 and later." }
 
   - id: top_k
     group: sampling
@@ -74,6 +90,8 @@ params:
     group: sampling
     title: Stop sequences
     fields: { chat: stop, responses: null, messages: stop_sequences }
+    to:
+      messages: { action: carried, note: "Whitespace-only sequences are rejected by Messages and dropped." }
 
   - id: n
     group: sampling
@@ -139,7 +157,7 @@ params:
     hard: true
     fields: { chat: tool_choice, responses: tool_choice, messages: tool_choice }
     to:
-      messages: { action: mapped, note: "required ↔ any. Forcing a tool turns extended thinking off (reported)." }
+      messages: { action: mapped, note: "required ↔ any. Forcing a tool turns budget-based thinking off (reported). Claude models that reject forced tools (Opus/Sonnet 5.5+, Fable/Mythos 5.1+) get auto, reported as approximated." }
 
   - id: parallel_tool_calls
     group: tools
@@ -173,9 +191,9 @@ params:
   - id: reasoning
     group: output
     title: Reasoning / extended thinking
-    fields: { chat: reasoning_effort, responses: reasoning.effort, messages: "thinking {type, budget_tokens}" }
+    fields: { chat: reasoning_effort, responses: reasoning.effort, messages: "thinking {type, budget_tokens}, output_config.effort" }
     to:
-      messages: { action: approximated, note: "effort → budget (minimal 1024, low 2048, medium 8192, high 24576, xhigh 32768); a budget that does not fit is cut to half of max_tokens (min 1024) so the answer keeps room; none → disabled." }
+      messages: { action: approximated, note: "Claude 4.6 and later: adaptive thinking + output_config.effort; none → disabled, or effort low where thinking cannot be turned off. Other models: effort → budget (minimal 1024, low 2048, medium 8192, high 24576, xhigh 32768); a budget that does not fit is cut to half of max_tokens (min 1024) so the answer keeps room; none → disabled." }
       chat: { action: approximated, note: "budget → effort (≤2048 low, ≤8192 medium, else high). `disabled` alone cannot be expressed and is dropped." }
       responses: { action: approximated, note: "budget → effort as for chat; disabled → effort:none." }
     from:

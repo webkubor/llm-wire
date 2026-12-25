@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Requests to Claude no longer use parameters the target model rejects with a 400: adaptive thinking + effort on Claude 4.6 and later, no sampling parameters on 4.7 and later, no forced tool or disabled thinking where unsupported, no final assistant message on 4.6 and later. Every change is reported.
+- Messages requests leave out blank text, empty messages, whitespace-only stop sequences and `tool_choice` without tools; tool schemas always have a `type`, tool ids only allowed characters; a system-only request is sent as a user message.
+- `anthropicVersion` option and `claudeRules(model)`.
+- New params `messages.prefill` (hard) and `messages.blank`.
+
 ## 0.2.0
 
 - Streaming response conversion in all six directions: `createStreamConverter({ from, to, strict?, now? })` with `push` / `end`, `losses`, `committed`, `usage`, `finish`, `truncated` and `error`; `convertStream` for buffered event lists. Same-protocol streams pass through unchanged.

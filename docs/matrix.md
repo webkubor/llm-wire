@@ -13,6 +13,8 @@
 |---|---|---|---|---|---|---|---|
 | `model` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | `system` | ✓ | ⇄ | ✓ | ⇄ | ✓ | ✓ | All system/developer messages are joined into the single top-level system prompt; mid-conversation ones are reported as approximated. |
+| `messages.prefill` **H** | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Claude 4.6 and later reject it: a "Continue." user message is added and reported as approximated. |
+| `messages.blank` | ✓ | ✗ | ✓ | ✗ | ✓ | ✓ | Messages rejects blank text. Empty strings and empty messages are left out without a report. |
 | `max_tokens` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Required by Messages. When the source sets none, 4096 (configurable) is filled in and reported as defaulted. |
 | `stream` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | `stream_options` | ✓ | ✓ | · | · | · | · | Responses and Messages always stream usage; nothing needs carrying. |
@@ -21,10 +23,10 @@
 
 | param | Chat→Resp | Chat→Msgs | Resp→Chat | Resp→Msgs | Msgs→Chat | Msgs→Resp | notes |
 |---|---|---|---|---|---|---|---|
-| `temperature` | ✓ | ≈ | ✓ | ≈ | ✓ | ✓ | Messages accepts 0–1, OpenAI 0–2: values above 1 are clamped. Dropped while extended thinking is on. |
-| `top_p` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Dropped while extended thinking is on and top_p < 0.95. |
+| `temperature` | ✓ | ≈ | ✓ | ≈ | ✓ | ✓ | Messages accepts 0–1, OpenAI 0–2: values above 1 are clamped. Dropped while extended thinking is on, and on Claude 4.7 and later, which reject sampling parameters. |
+| `top_p` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Dropped while extended thinking is on and top_p < 0.95, next to temperature on Claude, and on Claude 4.7 and later. |
 | `top_k` | · | · | · | · | ✗ | ✗ |  |
-| `stop` | ✗ | ✓ | · | · | ✓ | ✗ |  |
+| `stop` | ✗ | ✓ | · | · | ✓ | ✗ | Whitespace-only sequences are rejected by Messages and dropped. |
 | `n` **H** | ✗ | ✗ | · | · | · | · | Dropped only when n > 1. Response side: extra choices beyond the first are dropped. |
 | `seed` | ✗ | ✗ | · | · | · | · |  |
 | `presence_penalty` | ✗ | ✗ | · | · | · | · |  |
@@ -40,7 +42,7 @@
 | `tools` **H** | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Legacy functions/function_call are dropped, not converted. |
 | `tools.strict` | + | ✗ | ✓ | ✗ | ✓ | + | Responses defaults strict to true; when the source left it unset, strict:false is written to keep the source behaviour. strict:true is reported; v0.1 does not request strict enforcement on Messages. |
 | `tools.hosted` **H** | · | · | ✗ | ✗ | ✗ | ✗ | Hosted tools run on the provider that defines them; they are never translated. |
-| `tool_choice` **H** | ✓ | ⇄ | ✓ | ⇄ | ✓ | ✓ | required ↔ any. Forcing a tool turns extended thinking off (reported). |
+| `tool_choice` **H** | ✓ | ⇄ | ✓ | ⇄ | ✓ | ✓ | required ↔ any. Forcing a tool turns budget-based thinking off (reported). Claude models that reject forced tools (Opus/Sonnet 5.5+, Fable/Mythos 5.1+) get auto, reported as approximated. |
 | `parallel_tool_calls` | ✓ | ⇄ | ✓ | ⇄ | ✓ | ✓ | Only `false` is representable (as disable_parallel_tool_use:true). |
 | `tool_result.image` **H** | · | · | ✗ | ✓ | ✗ | ✓ |  |
 | `tool_result.is_error` | · | · | · | · | ✗ | ✗ |  |
@@ -51,7 +53,7 @@
 |---|---|---|---|---|---|---|---|
 | `response_format` **H** | ✓ | ✗ | ✓ | ✗ | · | · | json_object / json_schema are reported; enforce with a forced tool or instructions. |
 | `verbosity` | ✓ | ✗ | ✓ | ✗ | · | · |  |
-| `reasoning` | ✓ | ≈ | ✓ | ≈ | ≈ | ≈ | budget → effort as for chat; disabled → effort:none. effort → budget (minimal 1024, low 2048, medium 8192, high 24576, xhigh 32768); a budget that does not fit is cut to half of max_tokens (min 1024) so the answer keeps room; none → disabled. budget → effort (≤2048 low, ≤8192 medium, else high). `disabled` alone cannot be expressed and is dropped. |
+| `reasoning` | ✓ | ≈ | ✓ | ≈ | ≈ | ≈ | budget → effort as for chat; disabled → effort:none. Claude 4.6 and later: adaptive thinking + output_config.effort; none → disabled, or effort low where thinking cannot be turned off. Other models: effort → budget (minimal 1024, low 2048, medium 8192, high 24576, xhigh 32768); a budget that does not fit is cut to half of max_tokens (min 1024) so the answer keeps room; none → disabled. budget → effort (≤2048 low, ≤8192 medium, else high). `disabled` alone cannot be expressed and is dropped. |
 | `reasoning.summary` | · | · | ✗ | ✗ | · | · |  |
 
 ## content

@@ -31,7 +31,12 @@ Same-protocol conversion is a deep copy, not a parse/emit round trip, so passthr
 
 Some targets reject combinations that are fine at the source. The emitter resolves them and reports what it gave up, instead of producing a request that will 400 upstream:
 
-- Anthropic thinking cannot be combined with a forced `tool_choice` → thinking is dropped, the tool choice kept.
+- What a Claude model accepts depends on its version, so the Messages emitter reads the target model name (`src/claude.ts`). Pass `model` when the source body names another provider's model; without a Claude name only the general rules below apply.
+  - Claude 4.6 and later: `thinking: {type: "adaptive"}` + `output_config.effort` instead of a token budget; a final assistant message gets a `Continue.` user message after it.
+  - Claude 4.7 and later: `temperature`, `top_p` and `top_k` are dropped. API version 2026-10-21 rejects them on every model; pass `anthropicVersion` if you send it.
+  - Models that reject forced tools or turning thinking off get `tool_choice: auto` / effort `low`.
+- Messages rejects blank text, empty messages, whitespace-only stop sequences, `tool_choice` without tools and tool schemas without `type` → removed or filled in.
+- Budget-based Anthropic thinking cannot be combined with a forced `tool_choice` → thinking is dropped, the tool choice kept.
 - Anthropic thinking forbids changing `temperature`/`top_k` and `top_p < 0.95` → those are dropped.
 - Anthropic `budget_tokens` must be below `max_tokens` → a budget that does not fit is cut to half of `max_tokens` (min 1024) so the visible answer keeps room.
 - Anthropic `temperature` is 0–1, OpenAI 0–2 → clamped, reported as approximated.

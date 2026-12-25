@@ -1,0 +1,160 @@
+{
+  "description": "A Claude 5.6 target: adaptive thinking + effort instead of a budget; sampling, forced tool and prefill are not accepted by the model.",
+  "kind": "request",
+  "options": {
+    "model": "claude-opus-5-6"
+  },
+  "source": {
+    "protocol": "chat",
+    "body": {
+      "model": "gpt-5.2",
+      "max_completion_tokens": 16000,
+      "reasoning_effort": "high",
+      "temperature": 0.2,
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "lookup",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "tool_choice": "required",
+      "messages": [
+        {
+          "role": "user",
+          "content": "List three colours as JSON."
+        },
+        {
+          "role": "assistant",
+          "content": "["
+        }
+      ]
+    }
+  },
+  "expect": {
+    "responses": {
+      "body": {
+        "model": "claude-opus-5-6",
+        "input": [
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              {
+                "type": "input_text",
+                "text": "List three colours as JSON."
+              }
+            ]
+          },
+          {
+            "type": "message",
+            "role": "assistant",
+            "content": "["
+          }
+        ],
+        "max_output_tokens": 16000,
+        "temperature": 0.2,
+        "tools": [
+          {
+            "type": "function",
+            "name": "lookup",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "strict": false
+          }
+        ],
+        "tool_choice": "required",
+        "reasoning": {
+          "effort": "high"
+        },
+        "store": false
+      },
+      "losses": [
+        {
+          "param": "tools.strict",
+          "path": "tools[].strict",
+          "action": "defaulted"
+        },
+        {
+          "param": "store",
+          "path": "store",
+          "action": "defaulted"
+        }
+      ]
+    },
+    "messages": {
+      "body": {
+        "model": "claude-opus-5-6",
+        "messages": [
+          {
+            "role": "user",
+            "content": "List three colours as JSON."
+          },
+          {
+            "role": "assistant",
+            "content": "["
+          },
+          {
+            "role": "user",
+            "content": "Continue."
+          }
+        ],
+        "max_tokens": 16000,
+        "tools": [
+          {
+            "name": "lookup",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "tool_choice": {
+          "type": "auto"
+        },
+        "thinking": {
+          "type": "adaptive"
+        },
+        "output_config": {
+          "effort": "high"
+        }
+      },
+      "losses": [
+        {
+          "param": "messages.prefill",
+          "path": "messages",
+          "action": "approximated"
+        },
+        {
+          "param": "tool_choice",
+          "path": "tool_choice",
+          "action": "approximated"
+        },
+        {
+          "param": "temperature",
+          "path": "temperature",
+          "action": "dropped"
+        }
+      ]
+    }
+  }
+}

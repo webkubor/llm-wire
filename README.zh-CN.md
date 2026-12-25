@@ -64,7 +64,7 @@ $ llm-wire convert --from chat --to messages --strict-hard request.json; echo $?
 
 | 层 | 是什么 | 给谁用 |
 |---|---|---|
-| [`spec/params.yaml`](spec/params.yaml) → [兼容矩阵](docs/matrix.md) | 58 个参数 × 6 个转换方向：原样带过去、换字段、近似、丢弃、补默认值，每格写明原因 | 用任何语言写网关的人；在几种接口之间做选择的人 |
+| [`spec/params.yaml`](spec/params.yaml) → [兼容矩阵](docs/matrix.md) | 60 个参数 × 6 个转换方向：原样带过去、换字段、近似、丢弃、补默认值，每格写明原因 | 用任何语言写网关的人；在几种接口之间做选择的人 |
 | [`fixtures/`](fixtures) | 一致性用例：输入这个请求体，应输出这个请求体和这些丢失记录，纯 JSON | Go、Python、Rust 写的网关，拿去跑自己的转换器 |
 | `llm-wire`（npm） | 零依赖 TypeScript 参考实现加命令行 | Node 写的网关、代理、agent，以及在终端里排查 |
 
@@ -82,7 +82,8 @@ $ llm-wire convert --from chat --to messages --strict-hard request.json; echo $?
 ```ts
 import { convertRequest, convertResponse, HARD_PARAMS, lossHeader } from 'llm-wire'
 
-const req = convertRequest(body, { from: 'chat', to: 'messages', strict: HARD_PARAMS })
+// model 写实际要调的 Claude 型号，它不接受的参数会自动去掉；不写 strict，丢参数就只报告、不抛错
+const req = convertRequest(body, { from: 'chat', to: 'messages', model: 'claude-opus-5-6', strict: HARD_PARAMS })
 res.setHeader('X-LLM-Wire-Dropped', lossHeader(req.losses))
 const out = convertResponse(await callAnthropic(req.body), { from: 'messages', to: 'chat' })
 ```

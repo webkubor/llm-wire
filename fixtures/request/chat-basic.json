@@ -100,9 +100,6 @@
         "max_tokens": 256,
         "temperature": 1,
         "top_p": 0.9,
-        "stop_sequences": [
-          "\n\n"
-        ],
         "stream": false,
         "metadata": {
           "user_id": "u_123"
@@ -123,6 +120,11 @@
           "param": "temperature",
           "path": "temperature",
           "action": "approximated"
+        },
+        {
+          "param": "stop",
+          "path": "stop",
+          "action": "dropped"
         },
         {
           "param": "metadata",

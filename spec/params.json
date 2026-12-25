@@ -73,6 +73,76 @@
       }
     },
     {
+      "id": "messages.prefill",
+      "group": "core",
+      "title": "Final assistant message to continue",
+      "hard": true,
+      "fields": {
+        "chat": "messages[last, role=assistant]",
+        "responses": "input[last, role=assistant]",
+        "messages": "messages[last, role=assistant]"
+      },
+      "fixtures": [
+        "request/chat-to-claude-5"
+      ],
+      "matrix": {
+        "chat->responses": {
+          "action": "carried"
+        },
+        "chat->messages": {
+          "action": "carried",
+          "note": "Claude 4.6 and later reject it: a \"Continue.\" user message is added and reported as approximated."
+        },
+        "responses->chat": {
+          "action": "carried"
+        },
+        "responses->messages": {
+          "action": "carried",
+          "note": "Claude 4.6 and later reject it: a \"Continue.\" user message is added and reported as approximated."
+        },
+        "messages->chat": {
+          "action": "carried"
+        },
+        "messages->responses": {
+          "action": "carried"
+        }
+      }
+    },
+    {
+      "id": "messages.blank",
+      "group": "core",
+      "title": "Whitespace-only text",
+      "hard": false,
+      "fields": {
+        "chat": "messages[].content",
+        "responses": "input[].content",
+        "messages": "messages[].content"
+      },
+      "fixtures": [],
+      "matrix": {
+        "chat->responses": {
+          "action": "carried"
+        },
+        "chat->messages": {
+          "action": "dropped",
+          "note": "Messages rejects blank text. Empty strings and empty messages are left out without a report."
+        },
+        "responses->chat": {
+          "action": "carried"
+        },
+        "responses->messages": {
+          "action": "dropped",
+          "note": "Messages rejects blank text. Empty strings and empty messages are left out without a report."
+        },
+        "messages->chat": {
+          "action": "carried"
+        },
+        "messages->responses": {
+          "action": "carried"
+        }
+      }
+    },
+    {
       "id": "max_tokens",
       "group": "core",
       "title": "Output token limit",
@@ -191,14 +261,14 @@
         },
         "chat->messages": {
           "action": "approximated",
-          "note": "Messages accepts 0–1, OpenAI 0–2: values above 1 are clamped. Dropped while extended thinking is on."
+          "note": "Messages accepts 0–1, OpenAI 0–2: values above 1 are clamped. Dropped while extended thinking is on, and on Claude 4.7 and later, which reject sampling parameters."
         },
         "responses->chat": {
           "action": "carried"
         },
         "responses->messages": {
           "action": "approximated",
-          "note": "Messages accepts 0–1, OpenAI 0–2: values above 1 are clamped. Dropped while extended thinking is on."
+          "note": "Messages accepts 0–1, OpenAI 0–2: values above 1 are clamped. Dropped while extended thinking is on, and on Claude 4.7 and later, which reject sampling parameters."
         },
         "messages->chat": {
           "action": "carried"
@@ -225,14 +295,14 @@
         },
         "chat->messages": {
           "action": "carried",
-          "note": "Dropped while extended thinking is on and top_p < 0.95."
+          "note": "Dropped while extended thinking is on and top_p < 0.95, next to temperature on Claude, and on Claude 4.7 and later."
         },
         "responses->chat": {
           "action": "carried"
         },
         "responses->messages": {
           "action": "carried",
-          "note": "Dropped while extended thinking is on and top_p < 0.95."
+          "note": "Dropped while extended thinking is on and top_p < 0.95, next to temperature on Claude, and on Claude 4.7 and later."
         },
         "messages->chat": {
           "action": "carried"
@@ -290,7 +360,8 @@
           "action": "dropped"
         },
         "chat->messages": {
-          "action": "carried"
+          "action": "carried",
+          "note": "Whitespace-only sequences are rejected by Messages and dropped."
         },
         "responses->chat": {
           "action": "n/a"
@@ -656,14 +727,14 @@
         },
         "chat->messages": {
           "action": "mapped",
-          "note": "required ↔ any. Forcing a tool turns extended thinking off (reported)."
+          "note": "required ↔ any. Forcing a tool turns budget-based thinking off (reported). Claude models that reject forced tools (Opus/Sonnet 5.5+, Fable/Mythos 5.1+) get auto, reported as approximated."
         },
         "responses->chat": {
           "action": "carried"
         },
         "responses->messages": {
           "action": "mapped",
-          "note": "required ↔ any. Forcing a tool turns extended thinking off (reported)."
+          "note": "required ↔ any. Forcing a tool turns budget-based thinking off (reported). Claude models that reject forced tools (Opus/Sonnet 5.5+, Fable/Mythos 5.1+) get auto, reported as approximated."
         },
         "messages->chat": {
           "action": "carried"
@@ -845,7 +916,7 @@
       "fields": {
         "chat": "reasoning_effort",
         "responses": "reasoning.effort",
-        "messages": "thinking {type, budget_tokens}"
+        "messages": "thinking {type, budget_tokens}, output_config.effort"
       },
       "fixtures": [
         "request/messages-thinking"
@@ -857,7 +928,7 @@
         },
         "chat->messages": {
           "action": "approximated",
-          "note": "effort → budget (minimal 1024, low 2048, medium 8192, high 24576, xhigh 32768); a budget that does not fit is cut to half of max_tokens (min 1024) so the answer keeps room; none → disabled."
+          "note": "Claude 4.6 and later: adaptive thinking + output_config.effort; none → disabled, or effort low where thinking cannot be turned off. Other models: effort → budget (minimal 1024, low 2048, medium 8192, high 24576, xhigh 32768); a budget that does not fit is cut to half of max_tokens (min 1024) so the answer keeps room; none → disabled."
         },
         "responses->chat": {
           "action": "carried",
@@ -865,7 +936,7 @@
         },
         "responses->messages": {
           "action": "approximated",
-          "note": "effort → budget (minimal 1024, low 2048, medium 8192, high 24576, xhigh 32768); a budget that does not fit is cut to half of max_tokens (min 1024) so the answer keeps room; none → disabled."
+          "note": "Claude 4.6 and later: adaptive thinking + output_config.effort; none → disabled, or effort low where thinking cannot be turned off. Other models: effort → budget (minimal 1024, low 2048, medium 8192, high 24576, xhigh 32768); a budget that does not fit is cut to half of max_tokens (min 1024) so the answer keeps room; none → disabled."
         },
         "messages->chat": {
           "action": "approximated",
