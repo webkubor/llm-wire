@@ -10,6 +10,46 @@
 
 llm-wire 反过来：**一个值要么带着同样的含义过去，要么被报出来。**
 
+## 三种协议，六个方向
+
+这里的协议，就是调用大模型接口时的 JSON 格式约定：字段叫什么、怎么嵌套、流式怎么推。
+
+| llm-wire 里的名字 | 接口 | 地址 | 区别 |
+|---|---|---|---|
+| `chat` | OpenAI Chat Completions | `/v1/chat/completions` | 对话放在 `messages` 里，系统提示词也是其中一条；很多第三方模型兼容这套格式 |
+| `responses` | OpenAI Responses | `/v1/responses` | 对话放在 `input` 里，系统提示词可单独放 `instructions`，服务端能保存对话 |
+| `messages` | Anthropic Messages | `/v1/messages` | 系统提示词单独放 `system`，`max_tokens` 必填 |
+
+两两互转，每一对都有来回两个方向，3 对 × 2 = 6 个：
+
+```mermaid
+flowchart LR
+  C["chat"] <--> R["responses"]
+  R <--> M["messages"]
+  M <--> C
+```
+
+`chat → responses` · `responses → chat` · `chat → messages` · `messages → chat` · `responses → messages` · `messages → responses`
+
+来回分开算，因为丢的东西不一样：`n: 2` 在 `chat → messages` 时会丢；反过来，Messages 本来就没有 `n`，谈不上丢。
+
+一次调用通常会用到一来一回两个方向。比如你的程序说 Chat，模型说 Messages：
+
+```mermaid
+sequenceDiagram
+  participant A as 你的程序（chat）
+  participant W as llm-wire
+  participant U as Claude（messages）
+  A->>W: 请求，chat 格式
+  W->>U: 请求，messages 格式
+  U->>W: 返回，messages 格式
+  W->>A: 返回，chat 格式
+```
+
+llm-wire 只转换内容并报出丢失，HTTP 请求由你的网关来发。
+
+## 转换时会报什么
+
 ```console
 $ llm-wire convert --from chat --to messages request.json
 ≈ reasoning         reasoning_effort  effort "high" mapped to a 24576-token thinking budget

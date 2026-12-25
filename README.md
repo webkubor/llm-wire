@@ -10,6 +10,46 @@ Every LLM gateway, proxy and router converts between these three APIs. Almost al
 
 llm-wire takes the opposite position: **a value is either carried with the same meaning, or reported.**
 
+## The three protocols and six directions
+
+A protocol here is the JSON format of a model API: field names, nesting, and how a stream is sent.
+
+| name in llm-wire | API | endpoint | what sets it apart |
+|---|---|---|---|
+| `chat` | OpenAI Chat Completions | `/v1/chat/completions` | the conversation is `messages`; the system prompt is one of them. Many third-party models accept this format |
+| `responses` | OpenAI Responses | `/v1/responses` | the conversation is `input`; the system prompt can go in `instructions`; the server can store the conversation |
+| `messages` | Anthropic Messages | `/v1/messages` | the system prompt is a separate `system` field; `max_tokens` is required |
+
+Each pair converts both ways, so 3 pairs × 2 = 6 directions:
+
+```mermaid
+flowchart LR
+  C["chat"] <--> R["responses"]
+  R <--> M["messages"]
+  M <--> C
+```
+
+`chat → responses` · `responses → chat` · `chat → messages` · `messages → chat` · `responses → messages` · `messages → responses`
+
+The two ways of a pair are listed separately because they lose different things: `n: 2` is dropped in `chat → messages`, while Messages has no `n` to lose on the way back.
+
+One call normally uses both ways of a pair. For an app that speaks Chat and a model that speaks Messages:
+
+```mermaid
+sequenceDiagram
+  participant A as Your app (chat)
+  participant W as llm-wire
+  participant U as Claude (messages)
+  A->>W: request, chat format
+  W->>U: request, messages format
+  U->>W: response, messages format
+  W->>A: response, chat format
+```
+
+llm-wire only converts the bodies and reports losses; your gateway sends the HTTP requests.
+
+## What a conversion reports
+
 ```console
 $ llm-wire convert --from chat --to messages request.json
 { "model": "gpt-5.2", "system": "Reply in JSON.", "max_tokens": 32000,
