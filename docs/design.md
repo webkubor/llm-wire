@@ -35,6 +35,8 @@ Some targets reject combinations that are fine at the source. The emitter resolv
   - Claude 4.6 and later: `thinking: {type: "adaptive"}` + `output_config.effort` instead of a token budget; a final assistant message gets a `Continue.` user message after it.
   - Claude 4.7 and later: `temperature`, `top_p` and `top_k` are dropped. API version 2026-10-21 rejects them on every model; pass `anthropicVersion` if you send it.
   - Models that reject forced tools or turning thinking off get `tool_choice: auto` / effort `low`.
+- OpenAI models are handled the same way (`src/openai.ts`): an effort the model rejects becomes the nearest accepted one; `temperature`, `top_p`, `logprobs` and `stop` are dropped while the model reasons; GPT-5.4 and later take tools on Chat Completions only with effort `none`, so reasoning is turned off there.
+- Not solvable by changing the body: GPT-6 Astra, GPT-6.1 Sol and GPT-6.2 or later accept no tools on Chat Completions, and Pro and some Codex models exist on Responses only. Convert to `responses` for them.
 - Messages rejects blank text, empty messages, whitespace-only stop sequences, `tool_choice` without tools and tool schemas without `type` → removed or filled in.
 - Budget-based Anthropic thinking cannot be combined with a forced `tool_choice` → thinking is dropped, the tool choice kept.
 - Anthropic thinking forbids changing `temperature`/`top_k` and `top_p < 0.95` → those are dropped.

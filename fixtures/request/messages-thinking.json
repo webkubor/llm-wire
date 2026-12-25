@@ -63,6 +63,11 @@
       },
       "losses": [
         {
+          "param": "reasoning",
+          "path": "thinking.budget_tokens",
+          "action": "approximated"
+        },
+        {
           "param": "content.reasoning",
           "path": "messages[1].content[0]",
           "action": "dropped"
@@ -71,11 +76,6 @@
           "param": "content.reasoning",
           "path": "messages[1].content[1]",
           "action": "dropped"
-        },
-        {
-          "param": "reasoning",
-          "path": "thinking.budget_tokens",
-          "action": "approximated"
         }
       ]
     },
@@ -117,6 +117,11 @@
       },
       "losses": [
         {
+          "param": "reasoning",
+          "path": "thinking.budget_tokens",
+          "action": "approximated"
+        },
+        {
           "param": "content.reasoning",
           "path": "messages[1].content[0]",
           "action": "dropped"
@@ -125,11 +130,6 @@
           "param": "content.reasoning",
           "path": "messages[1].content[1]",
           "action": "dropped"
-        },
-        {
-          "param": "reasoning",
-          "path": "thinking.budget_tokens",
-          "action": "approximated"
         },
         {
           "param": "store",

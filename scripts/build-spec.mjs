@@ -53,8 +53,8 @@ for (const p of spec.params) {
 
 // Every param id the code reports must exist in the spec.
 const srcIds = new Set()
-for (const dir of ['src/protocols', 'src/stream']) {
-  for (const file of readdirSync(join(root, dir))) {
+for (const dir of ['src', 'src/protocols', 'src/stream']) {
+  for (const file of readdirSync(join(root, dir)).filter((f) => f.endsWith('.ts'))) {
     const text = readFileSync(join(root, dir, file), 'utf8')
     for (const m of text.matchAll(/log\.(?:drop|approx|defaulted)\(\s*'([^']+)'/g)) if (!m[1].startsWith('unknown:')) srcIds.add(m[1])
   }

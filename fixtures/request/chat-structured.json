@@ -73,10 +73,6 @@
           }
         ],
         "max_output_tokens": 32000,
-        "include": [
-          "message.output_text.logprobs"
-        ],
-        "top_logprobs": 3,
         "text": {
           "format": {
             "type": "json_schema",
@@ -107,6 +103,16 @@
         "store": false
       },
       "losses": [
+        {
+          "param": "logprobs",
+          "path": "logprobs",
+          "action": "dropped"
+        },
+        {
+          "param": "top_logprobs",
+          "path": "top_logprobs",
+          "action": "dropped"
+        },
         {
           "param": "n",
           "path": "n",

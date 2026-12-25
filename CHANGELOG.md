@@ -4,7 +4,10 @@
 
 - Requests to Claude no longer use parameters the target model rejects with a 400: adaptive thinking + effort on Claude 4.6 and later, no sampling parameters on 4.7 and later, no forced tool or disabled thinking where unsupported, no final assistant message on 4.6 and later. Every change is reported.
 - Messages requests leave out blank text, empty messages, whitespace-only stop sequences and `tool_choice` without tools; tool schemas always have a `type`, tool ids only allowed characters; a system-only request is sent as a user message.
-- `anthropicVersion` option and `claudeRules(model)`.
+- Requests to OpenAI models: efforts are moved to one the model accepts, sampling parameters and `stop` are dropped while it reasons, tools on Chat with GPT-5.4 and later turn reasoning off, empty `tools` / empty messages are left out, more than 4 stop sequences are cut, `max_output_tokens` is at least 16.
+- Reasoning summaries: `reasoning.summary` ↔ `thinking.display: "summarized"`, so newer Claude models return thinking text when it is asked for.
+- Messages requests with `thinking: {type: "adaptive"}` and `output_config.effort` are converted instead of dropped.
+- `anthropicVersion` option, `claudeRules(model)` and `openaiRules(model)`.
 - New params `messages.prefill` (hard) and `messages.blank`.
 
 ## 0.2.0

@@ -16,6 +16,7 @@ import type {
   IRUsage,
 } from '../ir'
 import type { LossLog } from '../loss'
+import { dropSampling, objectSchema, openaiRules, openaiSettings } from '../openai'
 import { effortFromBudget } from './chat'
 import {
   asArray,
@@ -219,9 +220,26 @@ function parseToolChoice(v: unknown, log: LossLog): IRToolChoice | undefined {
   return undefined
 }
 
-export function emitResponsesRequest(ir: IRRequest, log: LossLog): Obj {
+/** The effort the source asks for, before checking what the model accepts. */
+function responsesEffort(ir: IRRequest, log: LossLog): string | undefined {
+  const r = ir.reasoning
+  if (r?.effort !== undefined) return r.effort
+  if (r?.enabled === false) {
+    if (!openaiRules(ir.model)) log.approx('reasoning', 'thinking', '"thinking disabled" mapped to effort "none", which older models reject')
+    return 'none'
+  }
+  if (r?.budgetTokens === undefined) return undefined
+  const effort = effortFromBudget(r.budgetTokens)
+  log.approx('reasoning', 'thinking.budget_tokens', `token budget ${r.budgetTokens} mapped to effort "${effort}"`)
+  return effort
+}
+
+export function emitResponsesRequest(source: IRRequest, log: LossLog): Obj {
+  const settings = openaiSettings(source, 'responses', responsesEffort(source, log), log)
+  const ir = settings.reasoning ? dropSampling(source, log) : source
   const body: Obj = { model: ir.model, input: emitInputItems(ir.messages, log) }
-  put(body, 'max_output_tokens', ir.maxTokens)
+  if (ir.maxTokens !== undefined && ir.maxTokens < 16) log.approx('max_tokens', 'max_tokens', `Responses needs at least 16 output tokens; ${ir.maxTokens} was raised to 16`)
+  put(body, 'max_output_tokens', ir.maxTokens === undefined ? undefined : Math.max(16, ir.maxTokens))
   put(body, 'temperature', ir.temperature)
   put(body, 'top_p', ir.topP)
   if (ir.topK !== undefined) log.drop('top_k', 'top_k', 'top-k sampling has no equivalent')
@@ -231,11 +249,12 @@ export function emitResponsesRequest(ir: IRRequest, log: LossLog): Obj {
   put(body, 'top_logprobs', ir.topLogprobs)
   put(body, 'stream', ir.stream)
 
-  if (ir.tools) {
+  const hasTools = ir.tools !== undefined && ir.tools.length > 0
+  if (ir.tools && hasTools) {
     body.tools = ir.tools.map((t) => {
       const out: Obj = { type: 'function', name: t.name }
       put(out, 'description', t.description)
-      out.parameters = t.parameters
+      out.parameters = objectSchema(t.parameters)
       out.strict = t.strict ?? false
       return out
     })
@@ -243,10 +262,13 @@ export function emitResponsesRequest(ir: IRRequest, log: LossLog): Obj {
       log.defaulted('tools.strict', 'tools[].strict', 'Responses enforces strict schemas unless told otherwise; set strict:false to keep the source behaviour')
     }
   }
-  if (ir.toolChoice) {
+  if (!hasTools && (ir.toolChoice?.type === 'required' || ir.toolChoice?.type === 'tool')) {
+    log.drop('tool_choice', 'tool_choice', 'OpenAI rejects tool_choice when the request has no tools')
+  }
+  if (hasTools && ir.toolChoice) {
     body.tool_choice = ir.toolChoice.type === 'tool' ? { type: 'function', name: ir.toolChoice.name } : ir.toolChoice.type
   }
-  put(body, 'parallel_tool_calls', ir.parallelToolCalls)
+  if (hasTools) put(body, 'parallel_tool_calls', ir.parallelToolCalls)
 
   const text: Obj = {}
   const rf = ir.responseFormat
@@ -262,21 +284,12 @@ export function emitResponsesRequest(ir: IRRequest, log: LossLog): Obj {
   put(text, 'verbosity', ir.verbosity)
   if (Object.keys(text).length > 0) body.text = text
 
-  const r = ir.reasoning
-  if (r) {
-    const reasoning: Obj = {}
-    if (r.effort !== undefined) reasoning.effort = r.effort
-    else if (r.enabled === false) reasoning.effort = 'none'
-    else if (r.budgetTokens !== undefined) {
-      reasoning.effort = effortFromBudget(r.budgetTokens)
-      log.approx('reasoning', 'thinking.budget_tokens', `token budget ${r.budgetTokens} mapped to effort "${reasoning.effort as string}"`)
-    }
-    if (r.enabled === false && r.effort === undefined) {
-      log.approx('reasoning', 'thinking', '"thinking disabled" mapped to effort "none", which older models reject')
-    }
-    put(reasoning, 'summary', r.summary)
-    if (Object.keys(reasoning).length > 0) body.reasoning = reasoning
-  }
+  const reasoning: Obj = {}
+  put(reasoning, 'effort', settings.effort)
+  if (openaiRules(ir.model)?.efforts.length === 0) {
+    if (ir.reasoning?.summary !== undefined) log.drop('reasoning.summary', 'reasoning.summary', `${ir.model} does not reason`)
+  } else put(reasoning, 'summary', ir.reasoning?.summary)
+  if (Object.keys(reasoning).length > 0) body.reasoning = reasoning
 
   put(body, 'user', ir.user)
   put(body, 'safety_identifier', ir.safetyIdentifier)
@@ -304,7 +317,7 @@ function emitInputItems(messages: IRMessage[], log: LossLog): Obj[] {
           content.push(img)
         }
       }
-      out.push({ type: 'message', role: m.role, content })
+      if (content.length > 0) out.push({ type: 'message', role: m.role, content })
       return
     }
     if (m.role === 'tool') {

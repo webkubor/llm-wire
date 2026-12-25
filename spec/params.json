@@ -157,7 +157,8 @@
       ],
       "matrix": {
         "chat->responses": {
-          "action": "carried"
+          "action": "carried",
+          "note": "Values below 16 are raised to 16."
         },
         "chat->messages": {
           "action": "carried",
@@ -174,7 +175,8 @@
           "action": "carried"
         },
         "messages->responses": {
-          "action": "carried"
+          "action": "carried",
+          "note": "Values below 16 are raised to 16."
         }
       }
     },
@@ -288,6 +290,7 @@
         "responses": "top_p",
         "messages": "top_p"
       },
+      "note": "OpenAI models reject temperature, top_p, logprobs and stop while reasoning; they are dropped.",
       "fixtures": [],
       "matrix": {
         "chat->responses": {
@@ -919,7 +922,8 @@
         "messages": "thinking {type, budget_tokens}, output_config.effort"
       },
       "fixtures": [
-        "request/messages-thinking"
+        "request/messages-thinking",
+        "request/messages-to-gpt-6"
       ],
       "matrix": {
         "chat->responses": {
@@ -932,7 +936,7 @@
         },
         "responses->chat": {
           "action": "carried",
-          "note": "budget → effort (≤2048 low, ≤8192 medium, else high). `disabled` alone cannot be expressed and is dropped."
+          "note": "budget → effort (≤2048 low, ≤8192 medium, else high); disabled → none on OpenAI models, dropped for others. An effort the model rejects becomes the nearest accepted one. GPT-5.4 and later take tools on Chat only with effort none."
         },
         "responses->messages": {
           "action": "approximated",
@@ -940,7 +944,7 @@
         },
         "messages->chat": {
           "action": "approximated",
-          "note": "budget → effort (≤2048 low, ≤8192 medium, else high). `disabled` alone cannot be expressed and is dropped."
+          "note": "budget → effort (≤2048 low, ≤8192 medium, else high); disabled → none on OpenAI models, dropped for others. An effort the model rejects becomes the nearest accepted one. GPT-5.4 and later take tools on Chat only with effort none."
         },
         "messages->responses": {
           "action": "approximated",
@@ -956,7 +960,7 @@
       "fields": {
         "chat": null,
         "responses": "reasoning.summary",
-        "messages": null
+        "messages": "thinking.display"
       },
       "fixtures": [],
       "matrix": {
@@ -970,13 +974,15 @@
           "action": "dropped"
         },
         "responses->messages": {
-          "action": "dropped"
+          "action": "mapped",
+          "note": "Any summary mode → display: summarized on Claude 4.6 and later, which otherwise may return empty thinking text."
         },
         "messages->chat": {
-          "action": "n/a"
+          "action": "dropped"
         },
         "messages->responses": {
-          "action": "n/a"
+          "action": "mapped",
+          "note": "display: summarized → auto."
         }
       }
     },

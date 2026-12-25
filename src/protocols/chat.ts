@@ -14,6 +14,7 @@ import type {
   IRUsage,
 } from '../ir'
 import type { LossLog } from '../loss'
+import { dropSampling, objectSchema, openaiRules, openaiSettings } from '../openai'
 import {
   asArray,
   bool,
@@ -220,13 +221,18 @@ export interface ChatEmitOptions {
   chatMaxTokensField?: 'max_tokens' | 'max_completion_tokens'
 }
 
-export function emitChatRequest(ir: IRRequest, log: LossLog, opts: ChatEmitOptions = {}): Obj {
+export function emitChatRequest(source: IRRequest, log: LossLog, opts: ChatEmitOptions = {}): Obj {
+  const settings = openaiSettings(source, 'chat', chatEffort(source, log), log)
+  const ir = settings.reasoning ? dropSampling(source, log) : source
   const body: Obj = { model: ir.model, messages: emitChatMessages(ir.messages, log) }
   put(body, opts.chatMaxTokensField ?? 'max_completion_tokens', ir.maxTokens)
   put(body, 'temperature', ir.temperature)
   put(body, 'top_p', ir.topP)
   if (ir.topK !== undefined) log.drop('top_k', 'top_k', 'top-k sampling has no equivalent')
-  if (ir.stop !== undefined) body.stop = ir.stop
+  if (ir.stop !== undefined && ir.stop.length > 0) {
+    if (ir.stop.length > 4) log.approx('stop', 'stop', `Chat Completions accepts 4 stop sequences; the first 4 of ${ir.stop.length} were kept`)
+    body.stop = ir.stop.slice(0, 4)
+  }
   put(body, 'n', ir.n)
   put(body, 'logprobs', ir.logprobs)
   put(body, 'top_logprobs', ir.topLogprobs)
@@ -236,20 +242,24 @@ export function emitChatRequest(ir: IRRequest, log: LossLog, opts: ChatEmitOptio
     log.defaulted('stream_options', 'stream_options.include_usage', 'Chat streams omit usage unless asked; the source protocol always reports it')
   } else put(body, 'stream', ir.stream)
 
-  if (ir.tools) {
+  const hasTools = ir.tools !== undefined && ir.tools.length > 0
+  if (ir.tools && hasTools) {
     body.tools = ir.tools.map((t) => {
       const fn: Obj = { name: t.name }
       put(fn, 'description', t.description)
-      fn.parameters = t.parameters
+      fn.parameters = objectSchema(t.parameters)
       put(fn, 'strict', t.strict)
       return { type: 'function', function: fn }
     })
   }
-  if (ir.toolChoice) {
+  if (!hasTools && (ir.toolChoice?.type === 'required' || ir.toolChoice?.type === 'tool')) {
+    log.drop('tool_choice', 'tool_choice', 'OpenAI rejects tool_choice when the request has no tools')
+  }
+  if (hasTools && ir.toolChoice) {
     body.tool_choice =
       ir.toolChoice.type === 'tool' ? { type: 'function', function: { name: ir.toolChoice.name } } : ir.toolChoice.type
   }
-  put(body, 'parallel_tool_calls', ir.parallelToolCalls)
+  if (hasTools) put(body, 'parallel_tool_calls', ir.parallelToolCalls)
   if (ir.responseFormat) {
     const rf = ir.responseFormat
     if (rf.type === 'json_schema') {
@@ -262,16 +272,7 @@ export function emitChatRequest(ir: IRRequest, log: LossLog, opts: ChatEmitOptio
   }
   put(body, 'verbosity', ir.verbosity)
 
-  const r = ir.reasoning
-  if (r) {
-    if (r.effort !== undefined) body.reasoning_effort = r.effort
-    else if (r.enabled === false) log.drop('reasoning', 'thinking', 'cannot express "thinking disabled" without an effort level')
-    else if (r.budgetTokens !== undefined) {
-      body.reasoning_effort = effortFromBudget(r.budgetTokens)
-      log.approx('reasoning', 'thinking.budget_tokens', `token budget ${r.budgetTokens} mapped to reasoning_effort "${body.reasoning_effort as string}"`)
-    }
-    if (r.summary !== undefined) log.drop('reasoning.summary', 'reasoning.summary', 'Chat Completions does not return reasoning summaries')
-  }
+  if (settings.effort !== undefined) body.reasoning_effort = settings.effort
 
   put(body, 'user', ir.user)
   put(body, 'safety_identifier', ir.safetyIdentifier)
@@ -280,6 +281,22 @@ export function emitChatRequest(ir: IRRequest, log: LossLog, opts: ChatEmitOptio
   put(body, 'service_tier', ir.serviceTier)
   put(body, 'prompt_cache_key', ir.promptCacheKey)
   return body
+}
+
+/** The effort the source asks for, before checking what the model accepts. */
+function chatEffort(ir: IRRequest, log: LossLog): string | undefined {
+  const r = ir.reasoning
+  if (r?.summary !== undefined) log.drop('reasoning.summary', 'reasoning.summary', 'Chat Completions does not return reasoning summaries')
+  if (r?.effort !== undefined) return r.effort
+  if (r?.enabled === false) {
+    if (openaiRules(ir.model)) return 'none'
+    log.drop('reasoning', 'thinking', 'cannot express "thinking disabled" without an effort level')
+    return undefined
+  }
+  if (r?.budgetTokens === undefined) return undefined
+  const effort = effortFromBudget(r.budgetTokens)
+  log.approx('reasoning', 'thinking.budget_tokens', `token budget ${r.budgetTokens} mapped to reasoning_effort "${effort}"`)
+  return effort
 }
 
 export function effortFromBudget(budget: number): string {
@@ -342,6 +359,8 @@ function emitChatMessages(messages: IRMessage[], log: LossLog): Obj[] {
     m.content.forEach((p, j) => {
       if (p.type === 'reasoning') log.drop('content.reasoning', p.src ?? `${path}.content[${j}]`, 'Chat Completions cannot replay reasoning/thinking')
     })
+    // Without text or tool calls (a turn that was only thinking) there is nothing Chat would accept.
+    if (msg.content === null && refusal === '' && calls.length === 0) return
     out.push(msg)
   })
   return out

@@ -54,6 +54,7 @@ params:
     fields: { chat: "max_completion_tokens | max_tokens", responses: max_output_tokens, messages: max_tokens }
     to:
       messages: { action: carried, note: "Required by Messages. When the source sets none, 4096 (configurable) is filled in and reported as defaulted." }
+      responses: { action: carried, note: "Values below 16 are raised to 16." }
     fixtures: [request/chat-basic]
 
   - id: stream
@@ -78,6 +79,7 @@ params:
 
   - id: top_p
     group: sampling
+    note: "OpenAI models reject temperature, top_p, logprobs and stop while reasoning; they are dropped."
     fields: { chat: top_p, responses: top_p, messages: top_p }
     to:
       messages: { action: carried, note: "Dropped while extended thinking is on and top_p < 0.95, next to temperature on Claude, and on Claude 4.7 and later." }
@@ -194,16 +196,19 @@ params:
     fields: { chat: reasoning_effort, responses: reasoning.effort, messages: "thinking {type, budget_tokens}, output_config.effort" }
     to:
       messages: { action: approximated, note: "Claude 4.6 and later: adaptive thinking + output_config.effort; none → disabled, or effort low where thinking cannot be turned off. Other models: effort → budget (minimal 1024, low 2048, medium 8192, high 24576, xhigh 32768); a budget that does not fit is cut to half of max_tokens (min 1024) so the answer keeps room; none → disabled." }
-      chat: { action: approximated, note: "budget → effort (≤2048 low, ≤8192 medium, else high). `disabled` alone cannot be expressed and is dropped." }
+      chat: { action: approximated, note: "budget → effort (≤2048 low, ≤8192 medium, else high); disabled → none on OpenAI models, dropped for others. An effort the model rejects becomes the nearest accepted one. GPT-5.4 and later take tools on Chat only with effort none." }
       responses: { action: approximated, note: "budget → effort as for chat; disabled → effort:none." }
     from:
       chat: { to: { responses: { action: carried } } }
       responses: { to: { chat: { action: carried } } }
-    fixtures: [request/messages-thinking]
+    fixtures: [request/messages-thinking, request/messages-to-gpt-6]
 
   - id: reasoning.summary
     group: output
-    fields: { chat: null, responses: reasoning.summary, messages: null }
+    fields: { chat: null, responses: reasoning.summary, messages: thinking.display }
+    to:
+      messages: { action: mapped, note: "Any summary mode → display: summarized on Claude 4.6 and later, which otherwise may return empty thinking text." }
+      responses: { action: mapped, note: "display: summarized → auto." }
 
   # ------------------------------------------------------------- content
   - id: content.image

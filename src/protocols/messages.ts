@@ -20,7 +20,7 @@ import { effortFromBudget } from './chat'
 
 const KNOWN_REQUEST = new Set([
   'model', 'messages', 'system', 'max_tokens', 'temperature', 'top_p', 'top_k', 'stop_sequences', 'stream',
-  'tools', 'tool_choice', 'thinking', 'metadata', 'service_tier',
+  'tools', 'tool_choice', 'thinking', 'output_config', 'metadata', 'service_tier',
 ])
 
 /** Effort → thinking budget. Budgets must be ≥ 1024 and < max_tokens. */
@@ -110,8 +110,17 @@ export function parseMessagesRequest(body: Obj, log: LossLog): IRRequest {
     if (body.thinking.type === 'enabled') {
       ir.reasoning = { enabled: true }
       put(ir.reasoning, 'budgetTokens', num(body.thinking.budget_tokens))
-    } else if (body.thinking.type === 'disabled') ir.reasoning = { enabled: false }
+    } else if (body.thinking.type === 'adaptive') ir.reasoning = { enabled: true }
+    else if (body.thinking.type === 'disabled') ir.reasoning = { enabled: false }
     else log.drop('reasoning', 'thinking', `thinking type "${String(body.thinking.type)}" is not converted`)
+    if (ir.reasoning?.enabled && body.thinking.display === 'summarized') ir.reasoning.summary = 'auto'
+  }
+  if (isObj(body.output_config)) {
+    reportUnknown(body.output_config, new Set(['effort']), 'output_config', log)
+    const effort = str(body.output_config.effort)
+    // With thinking off, effort has no counterpart: OpenAI's effort only controls reasoning.
+    if (effort !== undefined && ir.reasoning?.enabled !== false) ir.reasoning = { ...ir.reasoning, effort }
+    else if (effort !== undefined) log.drop('reasoning', 'output_config.effort', 'effort without thinking has no equivalent')
   }
 
   if (isObj(body.metadata)) {
@@ -240,9 +249,19 @@ export function emitMessagesRequest(ir: IRRequest, log: LossLog, opts: MessagesE
     toolChoice = { type: 'auto' }
     forcedTool = false
   }
-  const { thinking, effort } =
+  const settings =
     rules?.thinking === 'adaptive' ? adaptiveThinking(ir, rules, log) : budgetThinking(ir, maxTokens, forcedTool, log)
-  if (ir.reasoning?.summary !== undefined) log.drop('reasoning.summary', 'reasoning.summary', 'Messages has no reasoning summary setting')
+  let thinking = settings.thinking
+  const effort = settings.effort
+  const summary = ir.reasoning?.summary
+  if (summary !== undefined) {
+    if (rules?.thinking === 'adaptive' && thinking?.type !== 'disabled') {
+      // Newer models return empty thinking text unless asked for it.
+      thinking = { type: 'adaptive', display: 'summarized' }
+      if (summary !== 'auto') log.approx('reasoning.summary', 'reasoning.summary', `Messages has one summary style; "${summary}" was sent as "summarized"`)
+    } else if (!rules) log.drop('reasoning.summary', 'reasoning.summary', `not known whether ${ir.model} can return thinking summaries`)
+    else if (thinking?.type !== 'enabled') log.drop('reasoning.summary', 'reasoning.summary', 'thinking is off, so there is nothing to summarise')
+  }
   const thinkingOn = thinking !== undefined && thinking.type !== 'disabled'
 
   const noSampling =

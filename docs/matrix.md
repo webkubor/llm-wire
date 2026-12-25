@@ -15,7 +15,7 @@
 | `system` | ✓ | ⇄ | ✓ | ⇄ | ✓ | ✓ | All system/developer messages are joined into the single top-level system prompt; mid-conversation ones are reported as approximated. |
 | `messages.prefill` **H** | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Claude 4.6 and later reject it: a "Continue." user message is added and reported as approximated. |
 | `messages.blank` | ✓ | ✗ | ✓ | ✗ | ✓ | ✓ | Messages rejects blank text. Empty strings and empty messages are left out without a report. |
-| `max_tokens` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Required by Messages. When the source sets none, 4096 (configurable) is filled in and reported as defaulted. |
+| `max_tokens` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Values below 16 are raised to 16. Required by Messages. When the source sets none, 4096 (configurable) is filled in and reported as defaulted. |
 | `stream` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | `stream_options` | ✓ | ✓ | · | · | · | · | Responses and Messages always stream usage; nothing needs carrying. |
 
@@ -24,7 +24,7 @@
 | param | Chat→Resp | Chat→Msgs | Resp→Chat | Resp→Msgs | Msgs→Chat | Msgs→Resp | notes |
 |---|---|---|---|---|---|---|---|
 | `temperature` | ✓ | ≈ | ✓ | ≈ | ✓ | ✓ | Messages accepts 0–1, OpenAI 0–2: values above 1 are clamped. Dropped while extended thinking is on, and on Claude 4.7 and later, which reject sampling parameters. |
-| `top_p` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Dropped while extended thinking is on and top_p < 0.95, next to temperature on Claude, and on Claude 4.7 and later. |
+| `top_p` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | OpenAI models reject temperature, top_p, logprobs and stop while reasoning; they are dropped. Dropped while extended thinking is on and top_p < 0.95, next to temperature on Claude, and on Claude 4.7 and later. |
 | `top_k` | · | · | · | · | ✗ | ✗ |  |
 | `stop` | ✗ | ✓ | · | · | ✓ | ✗ | Whitespace-only sequences are rejected by Messages and dropped. |
 | `n` **H** | ✗ | ✗ | · | · | · | · | Dropped only when n > 1. Response side: extra choices beyond the first are dropped. |
@@ -53,8 +53,8 @@
 |---|---|---|---|---|---|---|---|
 | `response_format` **H** | ✓ | ✗ | ✓ | ✗ | · | · | json_object / json_schema are reported; enforce with a forced tool or instructions. |
 | `verbosity` | ✓ | ✗ | ✓ | ✗ | · | · |  |
-| `reasoning` | ✓ | ≈ | ✓ | ≈ | ≈ | ≈ | budget → effort as for chat; disabled → effort:none. Claude 4.6 and later: adaptive thinking + output_config.effort; none → disabled, or effort low where thinking cannot be turned off. Other models: effort → budget (minimal 1024, low 2048, medium 8192, high 24576, xhigh 32768); a budget that does not fit is cut to half of max_tokens (min 1024) so the answer keeps room; none → disabled. budget → effort (≤2048 low, ≤8192 medium, else high). `disabled` alone cannot be expressed and is dropped. |
-| `reasoning.summary` | · | · | ✗ | ✗ | · | · |  |
+| `reasoning` | ✓ | ≈ | ✓ | ≈ | ≈ | ≈ | budget → effort as for chat; disabled → effort:none. Claude 4.6 and later: adaptive thinking + output_config.effort; none → disabled, or effort low where thinking cannot be turned off. Other models: effort → budget (minimal 1024, low 2048, medium 8192, high 24576, xhigh 32768); a budget that does not fit is cut to half of max_tokens (min 1024) so the answer keeps room; none → disabled. budget → effort (≤2048 low, ≤8192 medium, else high); disabled → none on OpenAI models, dropped for others. An effort the model rejects becomes the nearest accepted one. GPT-5.4 and later take tools on Chat only with effort none. |
+| `reasoning.summary` | · | · | ✗ | ⇄ | ✗ | ⇄ | Any summary mode → display: summarized on Claude 4.6 and later, which otherwise may return empty thinking text. display: summarized → auto. |
 
 ## content
 
