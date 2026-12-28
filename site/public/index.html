@@ -19,48 +19,41 @@
 </header>
 <main>
   <section id="convert">
-    <h1>三种大模型接口互相转换，看看丢了什么</h1>
-    <p class="lead">贴上自己的内容，或者改一改样例。转换由 llm-wire 在浏览器里完成，你输入的东西不会上传。</p>
+    <h1>三种大模型接口互转，看看丢了什么</h1>
+    <p class="lead">选个样例，或者贴上自己的内容。全程在浏览器里转换，不会上传。</p>
     <div class="controls">
-      <div class="seg" role="radiogroup" aria-labelledby="kindCap">
-        <span class="cap" id="kindCap">转换什么</span>
-        <div class="track">
-          <label><input type="radio" name="kind" value="request" checked><span>请求</span></label>
-          <label><input type="radio" name="kind" value="response"><span>响应</span></label>
-          <label><input type="radio" name="kind" value="stream"><span>流式响应</span></label>
-        </div>
+      <div class="track" role="radiogroup" aria-label="转换什么"><label><input type="radio" name="kind" value="request" checked><span>请求</span></label><label><input type="radio" name="kind" value="response"><span>响应</span></label><label><input type="radio" name="kind" value="stream"><span>流式响应</span></label></div>
+      <div class="menu" id="sampleBox">
+        <button id="sample" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="sampleList"></button>
+        <div id="sampleList" role="listbox" aria-label="样例" hidden></div>
       </div>
-      <label><span>样例</span><select id="sample"></select></label>
-      <label id="modelBox"><span>目标模型（可不填）</span><input id="model" spellcheck="false" autocomplete="off" placeholder="claude-opus-5-6"></label>
+      <label id="modelBox"><span>目标模型</span><input id="model" spellcheck="false" autocomplete="off" placeholder="不填就沿用原来的"></label>
     </div>
-    <div class="wire" role="group" aria-label="转换方向">
-      <label><span>从</span><select id="from"></select></label>
-      <button id="swap" type="button">对调 ⇄</button>
-      <label><span>转成</span><select id="to"></select></label>
-    </div>
-    <div class="panes">
-      <div>
-        <div class="head"><label for="input">输入</label><span id="where"></span></div>
-        <textarea id="input" spellcheck="false"></textarea>
+    <div class="bench">
+      <div class="pane">
+        <div class="head"><h2>输入</h2><div class="track" role="radiogroup" aria-label="输入用哪种接口"><label><input type="radio" name="from" value="chat" checked><span>Chat</span></label><label><input type="radio" name="from" value="responses"><span>Responses</span></label><label><input type="radio" name="from" value="messages"><span>Messages</span></label></div></div>
+        <div class="editor"><pre aria-hidden="true"><code id="ink"></code></pre><textarea id="input" aria-label="输入内容" aria-describedby="tip" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div>
       </div>
-      <div>
-        <div class="head"><span id="outLabel">输出</span><a id="summary" href="#lossTitle"></a><button id="copy" type="button">复制</button></div>
-        <pre id="output" tabindex="0" aria-labelledby="outLabel"></pre>
+      <button id="swap" type="button" aria-label="对调方向，把输出当成输入" title="对调方向，把输出当成输入">⇄</button>
+      <div class="pane">
+        <div class="head"><h2>输出</h2><div class="track" role="radiogroup" aria-label="输出用哪种接口"><label><input type="radio" name="to" value="chat"><span>Chat</span></label><label><input type="radio" name="to" value="responses"><span>Responses</span></label><label><input type="radio" name="to" value="messages" checked><span>Messages</span></label></div><button id="copy" type="button">复制</button></div>
+        <pre id="output" tabindex="0" aria-label="输出内容"></pre>
       </div>
+      <p id="tip"></p>
     </div>
-    <h2 id="lossTitle" aria-live="polite"></h2>
+    <div class="lossHead"><h2 id="lossTitle" aria-live="polite"></h2><p id="summary"></p></div>
     <ul id="losses"></ul>
   </section>
   <section id="matrix" hidden>
-    <h1>每个参数转过去还在不在</h1>
+    <h1>每个字段转过去还在不在</h1>
     <p class="lead" id="mLead"></p>
     <div class="controls">
-      <label><span>找参数</span><input id="q" type="search" spellcheck="false" placeholder="response_format"></label>
+      <input id="q" type="search" aria-label="找字段" spellcheck="false" placeholder="搜中文名或字段名">
       <label class="check"><input id="lossy" type="checkbox"><span>只看可能丢的</span></label>
       <p id="count" aria-live="polite"></p>
+      <p id="legend"></p>
     </div>
-    <p id="legend"></p>
-    <div class="scroll"><table><thead></thead><tbody></tbody></table></div>
+    <div class="scroll"><table><thead></thead></table></div>
   </section>
 </main>
 <script type="module" src="app.js"></script>
