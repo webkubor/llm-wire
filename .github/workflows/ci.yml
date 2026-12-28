@@ -20,7 +20,7 @@ jobs:
       - run: pnpm spec:check
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm build
+      - run: pnpm site
       - uses: actions/upload-artifact@v4
         with:
           name: dist

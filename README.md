@@ -4,6 +4,8 @@
 
 <p align="center">Lossless-or-loud protocol conversion between <b>OpenAI Chat Completions</b>, <b>OpenAI Responses</b> and <b>Anthropic Messages</b>.<br>A language-agnostic parameter matrix, a conformance fixture suite, and a zero-dependency TypeScript reference implementation that tells you every parameter it could not carry.</p>
 
+<p align="center"><a href="https://llm-wire.webkubor.online"><b>Try it in your browser</b></a></p>
+
 ---
 
 Every LLM gateway, proxy and router converts between these three APIs. Almost all of them do it the same way: map the fields they know, and let everything else fall on the floor. `n: 2` becomes one answer. A JSON schema becomes free text. `seed`, `logit_bias`, an image inside a tool result, a hosted web-search tool — gone, with a `200 OK`.

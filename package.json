@@ -10,7 +10,7 @@
     "type": "git",
     "url": "git+https://github.com/webkubor/llm-wire.git"
   },
-  "homepage": "https://github.com/webkubor/llm-wire#readme",
+  "homepage": "https://llm-wire.webkubor.online",
   "keywords": [
     "llm",
     "gateway",
@@ -64,6 +64,8 @@
     "spec:check": "node scripts/build-spec.mjs --check",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "site": "pnpm build && node scripts/build-site.mjs",
+    "site:deploy": "pnpm site && wrangler deploy --config site/wrangler.toml",
     "prepublishOnly": "pnpm spec:check && pnpm typecheck && pnpm test && pnpm build"
   },
   "devDependencies": {

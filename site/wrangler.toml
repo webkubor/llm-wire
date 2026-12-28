@@ -1,0 +1,12 @@
+# https://llm-wire.webkubor.online: static files only, everything runs in the visitor's browser.
+name = "llm-wire-site"
+compatibility_date = "2026-11-01"
+workers_dev = false
+preview_urls = false
+
+[assets]
+directory = "./public"
+
+[[routes]]
+pattern = "llm-wire.webkubor.online"
+custom_domain = true

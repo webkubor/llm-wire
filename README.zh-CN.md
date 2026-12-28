@@ -4,6 +4,8 @@
 
 <p align="center">在 <b>OpenAI Chat Completions</b>、<b>OpenAI Responses</b>、<b>Anthropic Messages</b> 三种协议之间转换，要么原样带过去，要么告诉你丢了什么。<br>包含跟语言无关的参数兼容矩阵、一致性用例集，以及一份零依赖的 TypeScript 参考实现。</p>
 
+<p align="center"><a href="https://llm-wire.webkubor.online"><b>在浏览器里试一试</b></a></p>
+
 ---
 
 几乎所有 LLM 网关、代理、路由都要在这三种接口之间转换，做法也几乎一样：认识的字段映射过去，不认识的直接扔掉。`n: 2` 变成一个回答，JSON schema 变成自由文本，`seed`、`logit_bias`、工具结果里的截图、托管的联网搜索工具，全没了，返回的还是 `200 OK`。

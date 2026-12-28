@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Playground at https://llm-wire.webkubor.online (`site/`): convert requests, responses and SSE streams in the browser, and browse the parameter matrix.
 - Requests to Claude no longer use parameters the target model rejects with a 400: adaptive thinking + effort on Claude 4.6 and later, no sampling parameters on 4.7 and later, no forced tool or disabled thinking where unsupported, no final assistant message on 4.6 and later. Every change is reported.
 - Messages requests leave out blank text, empty messages, whitespace-only stop sequences and `tool_choice` without tools; tool schemas always have a `type`, tool ids only allowed characters; a system-only request is sent as a user message.
 - Requests to OpenAI models: efforts are moved to one the model accepts, sampling parameters and `stop` are dropped while it reasons, tools on Chat with GPT-5.4 and later turn reasoning off, empty `tools` / empty messages are left out, more than 4 stop sequences are cut, `max_output_tokens` is at least 16.

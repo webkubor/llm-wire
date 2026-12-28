@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>llm-wire playground: Chat, Responses and Messages conversion</title>
+<meta name="description" content="Convert LLM API bodies between OpenAI Chat Completions, OpenAI Responses and Anthropic Messages in your browser, and see every parameter that could not be carried.">
+<meta property="og:title" content="llm-wire playground">
+<meta property="og:description" content="Convert between Chat, Responses and Messages, and see what gets lost.">
+<link rel="canonical" href="https://llm-wire.webkubor.online/">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="/">llm-wire</a>
+  <nav><button data-view="convert"></button><button data-view="matrix"></button></nav>
+  <div class="links"><button id="lang"></button><a href="https://github.com/webkubor/llm-wire">GitHub</a></div>
+</header>
+<main>
+  <section id="convert">
+    <h1 data-t="title"></h1>
+    <p class="lead" data-t="lead"></p>
+    <div class="controls">
+      <label><span data-t="kind"></span><select id="kind"></select></label>
+      <label><span data-t="sample"></span><select id="sample"></select></label>
+      <label id="modelBox"><span data-t="model"></span><input id="model" spellcheck="false" autocomplete="off" placeholder="claude-opus-5-6"></label>
+    </div>
+    <div class="wire">
+      <label><span data-t="from"></span><select id="from"></select></label>
+      <button id="swap"></button>
+      <label><span data-t="to"></span><select id="to"></select></label>
+    </div>
+    <div class="panes">
+      <div><div class="head"><label for="input" data-t="input"></label></div><textarea id="input" spellcheck="false"></textarea></div>
+      <div><div class="head"><span data-t="output"></span><button id="copy"></button></div><pre id="output" tabindex="0"></pre></div>
+    </div>
+    <h2 id="lossTitle" aria-live="polite"></h2>
+    <ul id="losses"></ul>
+  </section>
+  <section id="matrix" hidden>
+    <h1 data-t="mTitle"></h1>
+    <p class="lead" data-t="mLead"></p>
+    <div class="controls">
+      <label><span data-t="search"></span><input id="q" type="search" spellcheck="false" placeholder="response_format"></label>
+      <label class="check"><input id="lossy" type="checkbox"><span data-t="lossy"></span></label>
+    </div>
+    <p id="legend"></p>
+    <div class="scroll"><table><thead></thead><tbody></tbody></table></div>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

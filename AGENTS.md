@@ -5,3 +5,4 @@
 - Stream fixtures live in `fixtures/stream/` (`source.events` are parsed SSE events); the same record/review step fills `expect` per target. Stream behaviour is described in `docs/streaming.md`.
 - Every value is carried with the same meaning or reported as a `Loss`. No silent drops, including unknown fields.
 - No runtime dependencies.
+- `site/` is the public playground. `pnpm site` copies the build, matrix and fixtures into it; `pnpm site:deploy` publishes it to llm-wire.webkubor.online.
