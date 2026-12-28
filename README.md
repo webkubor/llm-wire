@@ -4,7 +4,7 @@
 
 <p align="center">Lossless-or-loud protocol conversion between <b>OpenAI Chat Completions</b>, <b>OpenAI Responses</b> and <b>Anthropic Messages</b>.<br>A language-agnostic parameter matrix, a conformance fixture suite, and a zero-dependency TypeScript reference implementation that tells you every parameter it could not carry.</p>
 
-<p align="center"><a href="https://llm-wire.webkubor.online"><b>Try it in your browser</b></a></p>
+<p align="center"><a href="https://llm-wire.webkubor.online"><b>Try it in your browser</b></a> (page in Chinese)</p>
 
 ---
 

@@ -1,42 +1,46 @@
 import { convertRequest, convertResponse, convertStream, formatSSE, parseSSE } from './gen/llm-wire.js'
+import { reason, note } from './zh.js'
 
 const [samples, spec] = await Promise.all(['samples', 'params'].map((f) => fetch(`./gen/${f}.json`).then((r) => r.json())))
 const $ = (s) => document.querySelector(s)
 const PROTOCOLS = { chat: 'OpenAI Chat', responses: 'OpenAI Responses', messages: 'Anthropic Messages' }
 const SHORT = { chat: 'Chat', responses: 'Resp', messages: 'Msgs' }
 const DIRECTIONS = Object.keys(spec.params[0].matrix)
-const TEXT = {
-  en: {
-    convert: 'Convert', matrix: 'Parameter matrix', lang: '中文',
-    title: 'Convert between three LLM APIs and see what gets lost',
-    lead: 'Paste a body or edit a sample. It is converted in your browser with llm-wire; nothing you type is uploaded.',
-    kind: 'What to convert', request: 'Request', response: 'Response', stream: 'Streaming response (SSE)',
-    sample: 'Sample', custom: 'Your own', model: 'Target model (optional)', from: 'From', to: 'To', swap: 'Swap ⇄',
-    input: 'Input', output: 'Output', copy: 'Copy', copied: 'Copied', failed: 'Copy failed',
-    none: 'Nothing was lost', count: (n) => `${n} ${n === 1 ? 'value' : 'values'} did not carry over as is`, bad: 'Cannot convert this input',
-    empty: 'Paste a body to convert.', noEvents: 'No SSE events found. Each event needs a "data:" line and a blank line after it.', notObject: 'The input must be a JSON object.',
-    carried: 'carried', mapped: 'mapped', dropped: 'dropped', approximated: 'approximated', defaulted: 'filled in', 'n/a': 'not applicable',
-    mTitle: 'What survives each conversion', mLead: `${spec.params.length} parameters in all six directions. A hard parameter changes the result when it is lost.`,
-    search: 'Find a parameter', lossy: 'Only parameters that can be lost', param: 'Parameter', notes: 'Notes', hard: 'hard', nothing: 'No parameter matches.',
-  },
-  zh: {
-    convert: '在线转换', matrix: '参数对照表', lang: 'English',
-    title: '三种大模型接口互相转换，看看丢了什么',
-    lead: '贴上自己的内容，或者改一改样例。转换由 llm-wire 在浏览器里完成，你输入的东西不会上传。',
-    kind: '转换什么', request: '请求', response: '响应', stream: '流式响应（SSE）',
-    sample: '样例', custom: '自己的内容', model: '目标模型（可不填）', from: '从', to: '转成', swap: '对调 ⇄',
-    input: '输入', output: '输出', copy: '复制', copied: '已复制', failed: '复制失败',
-    none: '没有丢东西', count: (n) => `有 ${n} 处没能原样带过去`, bad: '这段内容转换不了',
-    empty: '贴一段内容进来就会转换。', noEvents: '没找到 SSE 事件。每个事件要有一行 data: 开头的内容，后面空一行。', notObject: '输入要是一个 JSON 对象。',
-    carried: '原样带过去', mapped: '换了字段', dropped: '丢弃', approximated: '近似', defaulted: '补默认值', 'n/a': '不涉及',
-    mTitle: '每个参数转过去还在不在', mLead: `${spec.params.length} 个参数，六个转换方向。标了“关键”的参数，丢了会改变结果。`,
-    search: '找参数', lossy: '只看可能丢的', param: '参数', notes: '说明', hard: '关键', nothing: '没有匹配的参数。',
-  },
-}
 const MARK = { carried: '✓', mapped: '⇄', approximated: '≈', dropped: '✗', defaulted: '+', 'n/a': '·' }
-let lang = /^zh/i.test(navigator.language) ? 'zh' : 'en'
-let view = location.hash === '#matrix' ? 'matrix' : 'convert'
-let t = TEXT[lang]
+const ACTION = { carried: '原样带过去', mapped: '换了字段', approximated: '近似', dropped: '丢弃', defaulted: '补默认值', 'n/a': '不涉及' }
+const ORDER = ['dropped', 'approximated', 'mapped', 'defaulted']
+const SAMPLE = {
+  'request:chat-basic': '基础请求',
+  'request:chat-effort-small-limit': '推理强度高，输出上限太小',
+  'request:chat-forced-tool-with-reasoning': '强制工具加推理',
+  'request:chat-structured': '结构化输出',
+  'request:chat-to-claude-5': '目标是 Claude 5.6',
+  'request:chat-tools': '工具调用',
+  'request:messages-thinking': '扩展思考',
+  'request:messages-to-gpt-6': '目标是 GPT-6.3',
+  'request:messages-tools': '工具调用',
+  'request:responses-stateful': '依赖服务端状态',
+  'response:chat-multi-choice': '多个候选',
+  'response:chat-text': '普通文本回复',
+  'response:messages-cache-usage': '缓存用量',
+  'response:messages-refusal': '拒答',
+  'response:messages-thinking': '带签名的思考块',
+  'response:messages-tool-use': '文本加工具调用',
+  'response:responses-function-call': '函数调用',
+  'response:responses-incomplete': '输出被截断',
+  'stream:chat-parallel-tools': '并行工具调用',
+  'stream:chat-refusal': '拒答',
+  'stream:chat-text': '普通文本',
+  'stream:chat-truncated': '中途断流',
+  'stream:messages-cache-usage': '缓存用量',
+  'stream:messages-error': '出错事件',
+  'stream:messages-refusal': '拒答',
+  'stream:messages-thinking': '扩展思考',
+  'stream:messages-tool-use': '并行工具调用',
+  'stream:responses-function-call': '函数调用',
+  'stream:responses-max-tokens': '输出被截断',
+  'stream:responses-truncated': '中途断流',
+}
 
 const el = (tag, cls, ...kids) => {
   const n = document.createElement(tag)
@@ -48,106 +52,209 @@ const fill = (select, entries, value) => {
   select.replaceChildren(...entries.map(([v, label]) => new Option(label, v)))
   select.value = value
 }
+const kind = () => $('input[name=kind]:checked').value
+const sampleLabel = (s) => `${SHORT[s.source.protocol]} · ${SAMPLE[`${s.kind}:${s.name}`] ?? s.name}`
+
+function listSamples(value) {
+  const list = samples.filter((s) => s.kind === kind())
+  fill($('#sample'), [...list.map((s) => [s.name, sampleLabel(s)]), ['', '自己的内容']], value ?? list[0].name)
+}
 
 function loadSample() {
-  const s = samples.find((x) => x.name === $('#sample').value && x.kind === $('#kind').value)
+  const s = samples.find((x) => x.name === $('#sample').value && x.kind === kind())
   if (!s) return
+  $('#model').value = s.model ?? ''
   $('#from').value = s.source.protocol
   if ($('#to').value === s.source.protocol) $('#to').value = Object.keys(PROTOCOLS).find((p) => p !== s.source.protocol)
   $('#input').value = s.kind === 'stream' ? s.source.events.map(formatSSE).join('') : JSON.stringify(s.source.body, null, 2)
 }
 
-function listSamples(value) {
-  const list = samples.filter((s) => s.kind === $('#kind').value)
-  fill($('#sample'), [...list.map((s) => [s.name, s.name]), ['', t.custom]], value ?? list[0].name)
+const TOKEN = /("(?:\\.|[^"\\])*")(\s*:)?|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|(true|false|null)/g
+
+function paint(text) {
+  const frag = document.createDocumentFragment()
+  text.split('\n').forEach((line, i) => {
+    if (i) frag.append('\n')
+    const head = /^(event|data)(: ?)/.exec(line)
+    if (head) {
+      frag.append(el('span', 'p', head[1]), head[2])
+      line = line.slice(head[0].length)
+    }
+    let last = 0
+    for (const m of line.matchAll(TOKEN)) {
+      if (m.index > last) frag.append(line.slice(last, m.index))
+      if (m[1]) {
+        frag.append(el('span', m[2] ? 'k' : 's', m[1]))
+        if (m[2]) frag.append(m[2])
+      } else frag.append(el('span', m[3] ? 'n' : 'l', m[0]))
+      last = m.index + m[0].length
+    }
+    frag.append(line.slice(last))
+  })
+  return frag
 }
 
 function convert() {
-  const kind = $('#kind').value
+  const what = kind()
   const opts = { from: $('#from').value, to: $('#to').value }
   const text = $('#input').value
   const out = $('#output')
   let losses = []
+  let result = ''
   let failed = false
   try {
-    if (!text.trim()) throw new Error(t.empty)
-    if (kind === 'stream') {
+    if (!text.trim()) throw new Error('贴一段内容进来就会转换。')
+    if (what === 'stream') {
       const events = parseSSE(text)
-      if (!events.length) throw new Error(t.noEvents)
+      if (!events.length) throw new Error('没找到 SSE 事件。每个事件要有一行 data: 开头的内容，后面空一行。')
       const r = convertStream(events, opts)
-      out.textContent = r.events.map(formatSSE).join('')
+      result = r.events.map(formatSSE).join('')
       losses = r.losses
     } else {
       const body = JSON.parse(text)
-      if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error(t.notObject)
+      if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error('输入要是一个 JSON 对象。')
       const model = $('#model').value.trim()
-      const r = kind === 'request' ? convertRequest(body, model ? { ...opts, model } : opts) : convertResponse(body, opts)
-      out.textContent = JSON.stringify(r.body, null, 2)
+      const r = what === 'request' ? convertRequest(body, model ? { ...opts, model } : opts) : convertResponse(body, opts)
+      result = JSON.stringify(r.body, null, 2)
       losses = r.losses
     }
   } catch (e) {
     failed = true
-    out.textContent = e instanceof Error ? e.message : String(e)
+    result = e instanceof SyntaxError ? `JSON 格式不对：${e.message}` : e instanceof Error ? e.message : String(e)
   }
   out.classList.toggle('bad', failed)
+  out.replaceChildren(failed ? result : paint(result))
   $('#copy').disabled = failed
-  $('#lossTitle').textContent = failed ? t.bad : losses.length ? t.count(losses.length) : t.none
-  $('#losses').replaceChildren(...losses.map((l) => el('li', '', el('b', l.action, `${MARK[l.action]} ${t[l.action]}`), el('code', '', l.param), el('span', '', l.reason, el('small', '', l.path)))))
+  $('#where').textContent = ''
+
+  const same = opts.from === opts.to
+  const none = same ? '同一协议，原样返回' : '没有丢东西'
+  $('#lossTitle').textContent = failed ? '这段内容转换不了' : losses.length ? `有 ${losses.length} 处没能原样带过去` : none
+  const sum = $('#summary')
+  if (failed) sum.removeAttribute('href')
+  else sum.setAttribute('href', '#lossTitle')
+  sum.replaceChildren(...(failed
+    ? ['转换失败']
+    : losses.length
+      ? ORDER.filter((a) => losses.some((l) => l.action === a)).map((a) => el('span', a, `${ACTION[a]} ${losses.filter((l) => l.action === a).length}`))
+      : [same ? '直通，没有转换' : none]))
+
+  $('#losses').replaceChildren(...losses.map((l) => {
+    const b = el('button', 'loss', el('b', l.action, `${MARK[l.action]} ${ACTION[l.action]}`), el('code', '', l.param), el('span', '', reason(l.reason), ...(l.path === l.param ? [] : [el('small', '', l.path)])))
+    b.type = 'button'
+    b.dataset.path = l.path
+    return el('li', '', b)
+  }))
+}
+
+function jsonSpans(text) {
+  const spans = new Map()
+  let i = 0
+  const space = () => { while (/\s/.test(text[i] ?? '')) i++ }
+  const string = () => { const from = i++; while (text[i] !== '"') i += text[i] === '\\' ? 2 : 1; return text.slice(from, ++i) }
+  const value = (path) => {
+    space()
+    if (text[i] === '{' || text[i] === '[') {
+      const list = text[i++] === '['
+      for (let n = 0; ; n++) {
+        space()
+        if (text[i] === ',') { i++; space() }
+        if (text[i] === '}' || text[i] === ']') { i++; return }
+        const from = i
+        const child = list ? `${path}[${n}]` : `${path ? `${path}.` : ''}${JSON.parse(string())}`
+        const end = i
+        if (!list) { space(); i++ }
+        value(child)
+        spans.set(child, [from, list ? i : end])
+      }
+    }
+    if (text[i] === '"') string()
+    else while (/[^\s,\]}]/.test(text[i] ?? ' ')) i++
+  }
+  value('')
+  return spans
+}
+
+function jsonSpan(spans, path) {
+  if (spans.has(path)) return spans.get(path)
+  const same = [...spans.keys()].filter((k) => k.split('.').at(-1) === path.split('.').at(-1))
+  return same.length === 1 ? spans.get(same[0]) : undefined
+}
+
+function locate(text, path) {
+  try {
+    if (kind() !== 'stream') { JSON.parse(text); return jsonSpan(jsonSpans(text), path) }
+    const n = Number(/^events\[(\d+)\]/.exec(path)?.[1] ?? NaN)
+    const line = [...text.matchAll(/^data:.*$/gm)][n]
+    return line && [line.index, line.index + line[0].length]
+  } catch { return undefined }
+}
+
+function show(path, focus) {
+  const ta = $('#input')
+  const hit = locate(ta.value, path)
+  if (!hit) {
+    $('#where').textContent = '输入里找不到这个字段'
+    return
+  }
+  const line = ta.value.slice(0, hit[0]).split('\n').length
+  const css = getComputedStyle(ta)
+  $('#where').textContent = `在输入第 ${line} 行`
+  if (focus) {
+    ta.focus({ preventScroll: true })
+    ta.parentElement.scrollIntoView({ block: 'nearest' })
+  }
+  ta.setSelectionRange(hit[0], hit[1])
+  ta.scrollTop = Math.max(0, (line - 1) * parseFloat(css.lineHeight) + parseFloat(css.paddingTop) - ta.clientHeight / 2)
 }
 
 function matrix() {
   const q = $('#q').value.trim().toLowerCase()
   const lossy = $('#lossy').checked
-  $('#legend').replaceChildren(...Object.keys(MARK).map((a) => el('span', a === 'n/a' ? 'na' : a, `${MARK[a]} ${t[a]}`)))
-  $('thead').replaceChildren(el('tr', '', el('th', '', t.param), ...DIRECTIONS.map((d) => el('th', '', d.split('->').map((p) => SHORT[p]).join(' → '))), el('th', '', t.notes)))
   const rows = spec.params.filter((p) =>
     (!q || `${p.id} ${p.title} ${Object.values(p.fields).join(' ')}`.toLowerCase().includes(q)) &&
     (!lossy || Object.values(p.matrix).some((c) => c.action === 'dropped' || c.action === 'approximated')))
+  $('#legend').replaceChildren(...Object.keys(MARK).map((a) => el('span', a === 'n/a' ? 'na' : a, `${MARK[a]} ${ACTION[a]}`)))
+  $('#count').textContent = `显示 ${rows.length} / ${spec.params.length} 个参数`
+  $('thead').replaceChildren(el('tr', '', el('th', '', '参数'), ...DIRECTIONS.map((d) => el('th', '', d.split('->').map((p) => SHORT[p]).join(' → '))), el('th', '', '说明')))
   $('tbody').replaceChildren(...rows.map((p) => {
     const notes = [...new Set([p.note, ...Object.values(p.matrix).map((c) => c.note)].filter(Boolean))]
     return el('tr', '',
-      el('td', '', el('code', '', p.id), ...(p.hard ? [' ', el('b', 'dropped', t.hard)] : [])),
+      el('td', '', el('code', '', p.id), ...(p.hard ? [' ', el('b', 'dropped', '关键')] : [])),
       ...DIRECTIONS.map((d) => {
         const a = p.matrix[d].action
-        return el('td', a === 'n/a' ? 'na' : a, a === 'n/a' ? MARK[a] : `${MARK[a]} ${t[a]}`)
+        return el('td', a === 'n/a' ? 'na' : a, a === 'n/a' ? MARK[a] : `${MARK[a]} ${ACTION[a]}`)
       }),
-      el('td', '', ...notes.map((n) => el('div', '', n))))
+      el('td', '', ...notes.map((n) => el('div', '', note(n)))))
   }))
   if (!rows.length) {
-    const td = el('td', '', t.nothing)
+    const td = el('td', '', '没有匹配的参数。')
     td.colSpan = DIRECTIONS.length + 2
     $('tbody').append(el('tr', '', td))
   }
 }
 
-function render() {
-  t = TEXT[lang]
-  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en'
-  for (const n of document.querySelectorAll('[data-t]')) n.textContent = t[n.dataset.t]
+function showView(v) {
   for (const b of document.querySelectorAll('[data-view]')) {
-    b.textContent = t[b.dataset.view]
-    if (b.dataset.view === view) b.setAttribute('aria-current', 'page')
+    if (b.dataset.view === v) b.setAttribute('aria-current', 'page')
     else b.removeAttribute('aria-current')
-    $(`#${b.dataset.view}`).hidden = b.dataset.view !== view
+    $(`#${b.dataset.view}`).hidden = b.dataset.view !== v
   }
-  $('#lang').textContent = t.lang
-  $('#swap').textContent = t.swap
-  $('#copy').textContent = t.copy
-  const kind = $('#kind').value || 'request'
-  fill($('#kind'), ['request', 'response', 'stream'].map((k) => [k, t[k]]), kind)
-  $('#modelBox').hidden = kind !== 'request'
-  listSamples($('#sample').options.length ? $('#sample').value : undefined)
-  convert()
-  matrix()
 }
 
 fill($('#from'), Object.entries(PROTOCOLS), 'chat')
 fill($('#to'), Object.entries(PROTOCOLS), 'messages')
-render()
+$('#mLead').textContent = `${spec.params.length} 个参数，六个转换方向。标了“关键”的参数，丢了会改变结果。`
+$('#modelBox').hidden = kind() !== 'request'
+listSamples()
 loadSample()
 convert()
+matrix()
+showView(location.hash === '#matrix' ? 'matrix' : 'convert')
 
-$('#kind').onchange = () => { $('#modelBox').hidden = $('#kind').value !== 'request'; listSamples(); loadSample(); convert() }
+for (const r of document.querySelectorAll('input[name=kind]')) {
+  r.onchange = () => { $('#modelBox').hidden = kind() !== 'request'; listSamples(); loadSample(); convert() }
+}
 $('#sample').onchange = () => { if ($('#sample').value) loadSample(); else $('#input').value = ''; convert() }
 $('#from').onchange = $('#to').onchange = convert
 $('#model').oninput = convert
@@ -162,9 +269,28 @@ $('#swap').onclick = () => {
   convert()
 }
 $('#copy').onclick = async () => {
-  try { await navigator.clipboard.writeText($('#output').textContent); $('#copy').textContent = t.copied } catch { $('#copy').textContent = t.failed }
-  setTimeout(() => { $('#copy').textContent = t.copy }, 1500)
+  try { await navigator.clipboard.writeText($('#output').textContent); $('#copy').textContent = '已复制' } catch { $('#copy').textContent = '复制失败' }
+  setTimeout(() => { $('#copy').textContent = '复制' }, 1500)
 }
-$('#lang').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; render() }
-for (const b of document.querySelectorAll('[data-view]')) b.onclick = () => { view = b.dataset.view; history.replaceState(null, '', view === 'matrix' ? '#matrix' : location.pathname); render() }
+for (const b of document.querySelectorAll('[data-view]')) {
+  b.onclick = () => {
+    const v = b.dataset.view
+    history.replaceState(null, '', v === 'matrix' ? '#matrix' : location.pathname)
+    showView(v)
+  }
+}
 $('#q').oninput = $('#lossy').onchange = matrix
+let shown = null
+for (const type of ['pointerover', 'focusin']) {
+  $('#losses').addEventListener(type, (e) => {
+    const b = e.target.closest('.loss')
+    if (b && b !== shown) {
+      shown = b
+      show(b.dataset.path)
+    }
+  })
+}
+$('#losses').onclick = (e) => {
+  const b = e.target.closest('.loss')
+  if (b) show(b.dataset.path, true)
+}

@@ -7,8 +7,8 @@ writeFileSync(`${out}/llm-wire.js`, readFileSync('dist/index.js', 'utf8').replac
 copyFileSync('spec/params.json', `${out}/params.json`)
 const samples = ['request', 'response', 'stream'].flatMap((kind) =>
   readdirSync(`fixtures/${kind}`).sort().map((file) => {
-    const { description, source } = JSON.parse(readFileSync(`fixtures/${kind}/${file}`, 'utf8'))
-    return { kind, name: file.replace('.json', ''), description, source }
+    const { options, source } = JSON.parse(readFileSync(`fixtures/${kind}/${file}`, 'utf8'))
+    return { kind, name: file.replace('.json', ''), model: options?.model, source }
   }),
 )
 writeFileSync(`${out}/samples.json`, JSON.stringify(samples))
